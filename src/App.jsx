@@ -5,6 +5,7 @@ import { useNews } from './hooks/useNews';
 import { useSearch } from './hooks/useSearch';
 import { useAlerts } from './hooks/useAlerts';
 import { computeStats, overallSentiment } from './utils/extractData';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { NewsDetailModal } from './components/NewsDetailModal';
 import { TrendingTerminal } from './components/TrendingTerminal';
 import { ModelComparison } from './components/ModelComparison';
@@ -82,7 +83,9 @@ function App() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors lg:pl-[260px] xl:pr-[336px]">
       <Header theme={theme} toggleTheme={toggleTheme} />
-      <Ticker items={tickerItems} />
+      <ErrorBoundary name="Ticker">
+        <Ticker items={tickerItems} />
+      </ErrorBoundary>
       <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} loading={loading} />
       <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} bookmarkCount={bookmarks.length} />
 
@@ -100,7 +103,9 @@ function App() {
             {/* Sentiment Bar — only in All view */}
             {activeCategory === 'All' && sentiment && (
               <div className="mb-3">
-                <SentimentBar sentiment={sentiment} />
+                <ErrorBoundary name="Sentiment">
+                  <SentimentBar sentiment={sentiment} />
+                </ErrorBoundary>
               </div>
             )}
 
@@ -132,22 +137,30 @@ function App() {
 
             {/* Model Comparison view */}
             {activeCategory === 'Compare' && (
-              <ModelComparison sentiment={sentiment} />
+              <ErrorBoundary name="Model Comparison">
+                <ModelComparison sentiment={sentiment} />
+              </ErrorBoundary>
             )}
 
             {/* Benchmark Tracker view */}
             {activeCategory === 'Benchmarks' && (
-              <BenchmarkTracker />
+              <ErrorBoundary name="Benchmarks">
+                <BenchmarkTracker />
+              </ErrorBoundary>
             )}
 
             {/* Free API Key view */}
             {activeCategory === 'Free API Key' && (
-              <FreeAPIKey />
+              <ErrorBoundary name="Free API Key">
+                <FreeAPIKey />
+              </ErrorBoundary>
             )}
 
             {/* HF Models view */}
             {activeCategory === 'HF Models' && (
-              <HFTrendingModels />
+              <ErrorBoundary name="HF Models">
+                <HFTrendingModels />
+              </ErrorBoundary>
             )}
 
             {/* News cards */}
@@ -201,8 +214,12 @@ function App() {
         toggleBookmark={toggleBookmark}
       />
 
-      <LeftSidebar newsItems={news} alerts={alerts} />
-      <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} />
+      <ErrorBoundary name="Sidebar">
+        <LeftSidebar newsItems={news} alerts={alerts} />
+      </ErrorBoundary>
+      <ErrorBoundary name="Trending">
+        <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} />
+      </ErrorBoundary>
     </div>
   );
 }
