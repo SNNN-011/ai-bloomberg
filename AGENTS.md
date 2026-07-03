@@ -94,3 +94,30 @@ If a change breaks the build and can't be fixed:
 git revert HEAD --no-edit
 ```
 Then mark the task as "pending" with log entry explaining the revert.
+
+## Token Efficiency (MANDATORY)
+
+Setiap agent run pakai token. Hemat = project jalan lebih lama.
+
+### Caveman Mode — ALWAYS ON
+Respond ultra-terse. Drop articles, filler, pleasantries. Fragments OK.
+Pattern: `[thing] [action] [reason]. [next step].`
+Technical terms exact. Code unchanged. Error strings verbatim.
+Language: Indonesian caveman (kamu/saya, bukan lo/gue).
+
+### rtk — Use for ALL CLI commands
+Prefix CLI commands dengan `rtk`:
+```
+rtk git status
+rtk git log --oneline
+rtk git diff
+rtk git add -A
+rtk git commit -m "..."
+rtk npm run lint
+rtk npm run build   ← kalau fail, jalankan TANPA rtk untuk full error
+```
+
+### Token Budget
+- Reports max 300 words
+- Don't dump full file contents in logs — summarize
+- Don't repeat state file in response — just changes
