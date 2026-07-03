@@ -1,3 +1,11 @@
 node_modules/
 dist/
+.hermes/PROGRESS.json
+.hermes/LAST_CHANGE.md
+.hermes/LAST_REVIEW.md
+.hermes/LAST_REPORT.md
+.hermes/MAINTENANCE.md
+.hermes/MONITOR.md
 .hermes/ARCHIVE_LOG.md
+.hermes/BUILD_ERRORS.md
+dev.log
