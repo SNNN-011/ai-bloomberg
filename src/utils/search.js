@@ -167,42 +167,60 @@ function isAIRelevant(title, summary) {
 }
 
 // Fetch from tech RSS feeds (Tier 2 sources)
+function parseTechRss(xmlText, sourceName) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  // Handle both RSS (<item>) and Atom (<entry>) formats
+  const items = doc.querySelectorAll('item, entry');
+
+  return Array.from(items).slice(0, 15).map(item => {
+    const getText = (tag) => {
+      const el = item.getElementsByTagName(tag)[0];
+      return el ? el.textContent.trim() : '';
+    };
+
+    const title = getText('title').replace(/\s+/g, ' ').trim();
+    // RSS uses <link>, Atom uses <link href="...">
+    const linkEl = item.getElementsByTagName('link')[0];
+    let link = '';
+    if (linkEl) {
+      link = linkEl.textContent.trim() || linkEl.getAttribute('href') || '';
+    }
+    const pubDate = getText('pubDate') || getText('published') || getText('updated');
+    const descRaw = getText('description') || getText('content') || getText('summary');
+    const summary = stripHtml(descRaw).slice(0, 280);
+    const date = pubDate ? new Date(pubDate) : new Date();
+
+    return {
+      id: hashId(link || title),
+      title: title.slice(0, 200),
+      summary: summary || title,
+      source: sourceName,
+      feed: sourceName,
+      url: link,
+      publishedAt: date.toISOString(),
+      time: formatRelativeTime(date),
+      category: classifyCategory(`${title} ${summary}`),
+    };
+  }).filter(n => n.title && n.url);
+}
+
 async function fetchTechRSS() {
   // Pick 2 random feeds per refresh to distribute load
   const shuffled = [...TECH_RSS_FEEDS].sort(() => Math.random() - 0.5);
   const picks = shuffled.slice(0, 2);
 
   const results = await Promise.allSettled(picks.map(async (feed) => {
-    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-    const data = await fetchWithRetry(apiUrl);
-    if (data.status !== 'ok') throw new Error(`rss2json ${feed.name}: ${data.message}`);
-    return (data.items || [])
-      .filter(item => {
-        const title = (item.title || '').replace(/\s+/g, ' ').trim();
-        const descRaw = stripHtml(item.description || item.content || '');
-        return isAIRelevant(title, descRaw);
-      })
-      .slice(0, 12)
-      .map(item => {
-        const title = (item.title || '').replace(/\s+/g, ' ').trim();
-        const link = item.link || '';
-        const pubDate = item.pubDate || '';
-        const descRaw = item.description || item.content || '';
-        const summary = stripHtml(descRaw).slice(0, 280);
-        const date = pubDate ? new Date(pubDate) : new Date();
-        return {
-          id: hashId(link || title),
-          title: title.slice(0, 200),
-          summary: summary || title,
-          source: feed.name,
-          feed: feed.name,
-          url: link,
-          publishedAt: date.toISOString(),
-          time: formatRelativeTime(date),
-          category: classifyCategory(`${title} ${summary}`),
-        };
-      })
-      .filter(n => n.title && n.url);
+    // Use allorigins CORS proxy + direct XML parsing (no rss2json dependency)
+    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
+    const res = await fetchWithTimeout(proxyUrl, {}, 15000);
+    const xmlText = await res.text();
+    if (!xmlText.includes('<item') && !xmlText.includes('<entry')) return [];
+    const items = parseTechRss(xmlText, feed.name);
+    return items.filter(item => {
+      const text = `${item.title} ${item.summary}`;
+      return isAIRelevant(item.title, text);
+    });
   }));
 
   const merged = [];
