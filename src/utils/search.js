@@ -67,24 +67,50 @@ function hashId(str) {
   return `n_${Math.abs(h)}`;
 }
 
-// ── Source 1: Google News RSS ──────────────────────────────────────────────
-async function fetchGoogleNews(query) {
-  const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query + ' when:5d')}&hl=en-US&gl=US&ceid=US:en`;
-  const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-  const res = await fetch(apiUrl, { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`Google News HTTP ${res.status}`);
-  const data = await res.json();
-  if (data.status !== 'ok') throw new Error(`rss2json error: ${data.message}`);
-  return (data.items || []).slice(0, 20).map(item => {
-    const title = item.title || '';
-    const link = item.link || '';
-    const pubDate = item.pubDate || '';
-    const descRaw = item.description || item.content || '';
-    const source = item.author || 'Google News';
+// ── Source 1: Google News RSS (direct XML via CORS proxy) ─────────────────
+function parseGoogleNewsRss(xmlText) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  const items = doc.querySelectorAll('item');
+
+  return Array.from(items).slice(0, 20).map(item => {
+    const getText = (tag) => {
+      const el = item.getElementsByTagName(tag)[0];
+      return el ? el.textContent.trim() : '';
+    };
+
+    const title = getText('title').replace(/\s+/g, ' ').trim();
+    const link = getText('link');
+    const pubDate = getText('pubDate');
+    const descRaw = getText('description');
+    // Google News RSS has <source url="...">source name</source>
+    const sourceEl = item.getElementsByTagName('source')[0];
+    const source = sourceEl ? sourceEl.textContent.trim() : 'Google News';
     const summary = stripHtml(descRaw).slice(0, 280);
     const date = pubDate ? new Date(pubDate) : new Date();
-    return { id: hashId(link || title), title, summary: summary || title, source, url: link, publishedAt: date.toISOString(), time: formatRelativeTime(date), category: classifyCategory(`${title} ${summary}`) };
+
+    return {
+      id: hashId(link || title),
+      title,
+      summary: summary || title,
+      source,
+      url: link,
+      publishedAt: date.toISOString(),
+      time: formatRelativeTime(date),
+      category: classifyCategory(`${title} ${summary}`),
+    };
   }).filter(n => n.title && n.url);
+}
+
+async function fetchGoogleNews(query) {
+  const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query + ' when:5d')}&hl=en-US&gl=US&ceid=US:en`;
+  // Use allorigins CORS proxy to fetch raw XML, parse natively (no rss2json dependency)
+  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
+  const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`Google News HTTP ${res.status}`);
+  const xmlText = await res.text();
+  if (!xmlText.includes('<item')) throw new Error('Google News: invalid RSS response');
+  return parseGoogleNewsRss(xmlText);
 }
 
 // ── Source 2: Hacker News Algolia ──────────────────────────────────────────
