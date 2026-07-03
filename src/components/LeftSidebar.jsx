@@ -184,7 +184,7 @@ function Section({ label, color, children, defaultOpen = true }) {
  * the fixed desktop sidebar and the mobile drawer.
  */
 export function LeftSidebarContent({ newsItems, alerts }) {
-  const { crypto, stocks, status, lastFetch, isRefreshing, refresh } = useMarketData(newsItems);
+  const { crypto, stocks, defiTvl, gasPrices, status, lastFetch, isRefreshing, refresh } = useMarketData(newsItems);
 
   const stats = useMemo(() => {
     if (!newsItems || newsItems.length === 0) return null;

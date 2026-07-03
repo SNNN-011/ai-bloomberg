@@ -4,6 +4,10 @@ import { fetchWithRetry } from '../utils/fetch';
 
 const CACHE_KEY = 'ai-bloomberg-market';
 const CACHE_TTL = 10 * 60 * 1000; // 10 min (was 5)
+const DEFI_CACHE_KEY = 'ai-bloomberg-defi';
+const DEFI_CACHE_TTL = 15 * 60 * 1000; // 15 min
+const GAS_CACHE_KEY = 'ai-bloomberg-gas';
+const GAS_CACHE_TTL = 2 * 60 * 1000; // 2 min (gas changes fast)
 
 const CRYPTO_IDS = [
   { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', coincap: 'bitcoin' },
@@ -14,6 +18,15 @@ const CRYPTO_IDS = [
   { id: 'cardano', symbol: 'ADA', name: 'Cardano', coincap: 'cardano' },
   { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', coincap: 'dogecoin' },
   { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', coincap: 'avalanche' },
+  { id: 'matic-network', symbol: 'POL', name: 'Polygon', coincap: 'polygon' },
+  { id: 'arbitrum', symbol: 'ARB', name: 'Arbitrum', coincap: 'arbitrum' },
+  { id: 'optimism', symbol: 'OP', name: 'Optimism', coincap: 'optimism' },
+];
+
+// L1/L2 chains for dedicated DeFi TVL display
+const L1L2_CHAINS = [
+  'Ethereum', 'Solana', 'Avalanche', 'Polygon', 'Arbitrum',
+  'Optimism', 'BSC', 'Base', 'Sui', 'Aptos',
 ];
 
 const STOCK_COMPANIES = [
@@ -77,6 +90,80 @@ async function fetchCrypto() {
   }
 }
 
+// ── DeFi TVL via DefiLlama (free, no key) ──────────────────────────────────
+async function fetchDeFiTVL() {
+  const url = 'https://api.llama.fi/v2/chains';
+  const data = await fetchWithRetry(url);
+  if (!Array.isArray(data)) return [];
+
+  // Filter to well-known L1/L2 chains, sort by TVL descending
+  const chains = data
+    .filter(c => L1L2_CHAINS.includes(c.name))
+    .map(c => ({
+      name: c.name,
+      tvl: c.tvl || 0,
+      tokenSymbol: c.tokenSymbol || '',
+      geckoId: c.gecko_id || '',
+    }))
+    .sort((a, b) => b.tvl - a.tvl);
+
+  // Also compute total DeFi TVL across all chains
+  const totalTvl = data.reduce((sum, c) => sum + (c.tvl || 0), 0);
+
+  return { chains, totalTvl };
+}
+
+// ── Gas prices via public ETH RPC ───────────────────────────────────────────
+const GAS_RPCS = [
+  'https://eth.llamarpc.com',
+  'https://rpc.ankr.com/eth',
+  'https://ethereum-rpc.publicnode.com',
+];
+
+async function fetchGasPrice() {
+  for (const rpc of GAS_RPCS) {
+    try {
+      const res = await fetch(rpc, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0', id: 1, method: 'eth_gasPrice', params: [],
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      const json = await res.json();
+      if (json.result) {
+        // Result is hex wei value
+        const wei = parseInt(json.result, 16);
+        const gwei = wei / 1e9;
+        return {
+          eth: { standard: Math.round(gwei), fast: Math.round(gwei * 1.2), rapid: Math.round(gwei * 1.5) },
+        };
+      }
+    } catch (e) {
+      console.warn('[gas] RPC failed:', rpc, e.message);
+    }
+  }
+  // Fallback: try Polygon gas station
+  try {
+    const res = await fetch('https://gasstation.polygon.technology/v2', {
+      signal: AbortSignal.timeout(8000),
+    });
+    const json = await res.json();
+    return {
+      eth: null,
+      polygon: {
+        standard: Math.round(json.standard?.maxFee || 30),
+        fast: Math.round(json.fast?.maxFee || 50),
+        rapid: Math.round(json.fast?.maxFee * 1.3 || 65),
+      },
+    };
+  } catch (e) {
+    console.warn('[gas] Polygon gas station also failed:', e.message);
+    return null;
+  }
+}
+
 function deriveStockScores(newsItems) {
   if (!newsItems || newsItems.length === 0) return [];
   const POSITIVE = ['surge','rally','gain','rise','jump','soar','boom','profit','record','upgrade','outperform','beat','strong','bullish','growth','partner','launch','invest','acquire','milestone'];
@@ -101,6 +188,8 @@ function deriveStockScores(newsItems) {
 export function useMarketData(newsItems = []) {
   const [crypto, setCrypto] = useState([]);
   const [stocks, setStocks] = useState([]);
+  const [defiTvl, setDefiTvl] = useState(null);
+  const [gasPrices, setGasPrices] = useState(null);
   const [status, setStatus] = useState('idle');
   const [lastFetch, setLastFetch] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -116,21 +205,46 @@ export function useMarketData(newsItems = []) {
         setStatus('live');
         setLastFetch(cached.ts);
       }
+      const defiCached = readCache(DEFI_CACHE_KEY, DEFI_CACHE_TTL);
+      if (defiCached) setDefiTvl(defiCached);
+      const gasCached = readCache(GAS_CACHE_KEY, GAS_CACHE_TTL);
+      if (gasCached) setGasPrices(gasCached);
     }
 
-    try {
-      const newCrypto = await fetchCrypto();
-      if (!mountedRef.current) return;
-      setCrypto(newCrypto);
+    // Fetch all three in parallel
+    const [cryptoResult, defiResult, gasResult] = await Promise.allSettled([
+      fetchCrypto(),
+      fetchDeFiTVL(),
+      fetchGasPrice(),
+    ]);
+
+    if (!mountedRef.current) return;
+
+    if (cryptoResult.status === 'fulfilled') {
+      setCrypto(cryptoResult.value);
       setStatus('live');
       setLastFetch(Date.now());
-      writeCache(CACHE_KEY, { crypto: newCrypto });
-    } catch (e) {
-      console.warn('[market] crypto fetch failed:', e.message);
+      writeCache(CACHE_KEY, { crypto: cryptoResult.value });
+    } else {
+      console.warn('[market] crypto fetch failed:', cryptoResult.reason?.message);
       if (crypto.length === 0) setStatus('stale');
-    } finally {
-      setTimeout(() => { if (mountedRef.current) setIsRefreshing(false); }, 500);
     }
+
+    if (defiResult.status === 'fulfilled' && defiResult.value) {
+      setDefiTvl(defiResult.value);
+      writeCache(DEFI_CACHE_KEY, defiResult.value);
+    } else {
+      console.warn('[market] DeFi TVL fetch failed:', defiResult.reason?.message);
+    }
+
+    if (gasResult.status === 'fulfilled' && gasResult.value) {
+      setGasPrices(gasResult.value);
+      writeCache(GAS_CACHE_KEY, gasResult.value);
+    } else {
+      console.warn('[market] gas fetch failed:', gasResult.reason?.message);
+    }
+
+    setTimeout(() => { if (mountedRef.current) setIsRefreshing(false); }, 500);
   }, []);
 
   useEffect(() => {
@@ -145,5 +259,5 @@ export function useMarketData(newsItems = []) {
     return () => { mountedRef.current = false; clearInterval(id); };
   }, [doRefresh]);
 
-  return { crypto, stocks, status, lastFetch, isRefreshing, refresh: () => doRefresh(true) };
+  return { crypto, stocks, defiTvl, gasPrices, status, lastFetch, isRefreshing, refresh: () => doRefresh(true) };
 }

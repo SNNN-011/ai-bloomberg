@@ -121,6 +121,7 @@ function App() {
   const isSpecialView = activeCategory === 'Compare' || activeCategory === 'Benchmarks' || activeCategory === 'Free API Key' || activeCategory === 'HF Models';
 
   return (
+    <>
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors lg:pl-[260px] xl:pr-[336px]">
       <Header
         theme={theme}
@@ -274,14 +275,6 @@ function App() {
         />
       </Suspense>
 
-      {/* Desktop sidebars */}
-      <ErrorBoundary name="Sidebar">
-        <LeftSidebar newsItems={news} alerts={alerts} />
-      </ErrorBoundary>
-      <ErrorBoundary name="Trending">
-        <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} />
-      </ErrorBoundary>
-
       {/* Mobile drawers */}
       <MobileDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} side="left">
         <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 font-mono text-[12px] leading-relaxed">
@@ -295,6 +288,15 @@ function App() {
         </div>
       </MobileDrawer>
     </div>
+
+    {/* Desktop sidebars — OUTSIDE main div to avoid backdrop-filter containing block */}
+    <ErrorBoundary name="Sidebar">
+      <LeftSidebar newsItems={news} alerts={alerts} />
+    </ErrorBoundary>
+    <ErrorBoundary name="Trending">
+      <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} />
+    </ErrorBoundary>
+    </>
   );
 }
 
