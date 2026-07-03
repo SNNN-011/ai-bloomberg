@@ -1,7 +1,8 @@
 import { memo, useMemo } from 'react';
 import { BookmarkButton } from './BookmarkButton';
 import { CATEGORY_COLORS } from './MainNews';
-import { SourceBadge, SentimentDot, estimateReadTime } from './SourceBadge';
+import { SourceBadge, SentimentDot } from './SourceBadge';
+import { estimateReadTime } from '../utils/cardUtils';
 
 // Gradient backgrounds per category for the hero cards
 const HERO_GRADIENTS = {

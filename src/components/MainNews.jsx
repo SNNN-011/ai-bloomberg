@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 import { BookmarkButton } from './BookmarkButton';
-import { SourceBadge, SentimentDot, estimateReadTime } from './SourceBadge';
+import { SourceBadge, SentimentDot } from './SourceBadge';
+import { estimateReadTime } from '../utils/cardUtils';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 
 export { CATEGORY_COLORS };

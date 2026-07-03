@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import { BookmarkButton } from './BookmarkButton';
 import { CATEGORY_COLORS } from './MainNews';
-import { SourceBadge, SentimentDot, estimateReadTime } from './SourceBadge';
+import { SourceBadge, SentimentDot } from './SourceBadge';
+import { estimateReadTime } from '../utils/cardUtils';
 
 export const NewsCard = memo(function NewsCard({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
