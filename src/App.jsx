@@ -4,7 +4,8 @@ import { useTheme } from './hooks/useTheme';
 import { useNews } from './hooks/useNews';
 import { useSearch } from './hooks/useSearch';
 import { useAlerts } from './hooks/useAlerts';
-import { computeStats, overallSentiment } from './utils/extractData';
+import { useTickerData } from './hooks/useTickerData';
+import { overallSentiment } from './utils/extractData';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TrendingTerminal, TrendingContent } from './components/TrendingTerminal';
 import { SentimentBar } from './components/SentimentBar';
@@ -54,25 +55,14 @@ function App() {
   const [trendingOpen, setTrendingOpen] = useState(false);
 
   const alerts = useAlerts(news);
+  const { items: tickerItems, status: tickerStatus } = useTickerData(news);
 
   // MarketSidebar handles its own data internally
-
-  // Compute dynamic stats from news
-  const stats = useMemo(() => {
-    if (!news.length) return null;
-    return computeStats(news);
-  }, [news]);
 
   const sentiment = useMemo(() => {
     if (!news.length) return null;
     return overallSentiment(news);
   }, [news]);
-
-  // Dynamic ticker from news
-  const tickerItems = useMemo(() => {
-    if (!stats) return [];
-    return stats.ticker;
-  }, [stats]);
 
   // Auto-refresh — category-aware (stays in App since it depends on activeCategory)
   useEffect(() => {
@@ -107,7 +97,7 @@ function App() {
         onTrendingToggle={() => setTrendingOpen(true)}
       />
       <ErrorBoundary name="Ticker">
-        <Ticker items={tickerItems} />
+        <Ticker items={tickerItems} status={tickerStatus} />
       </ErrorBoundary>
       <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} loading={loading} />
       <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} bookmarkCount={bookmarks.length} />
