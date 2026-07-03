@@ -55,7 +55,7 @@ function App() {
   const [trendingOpen, setTrendingOpen] = useState(false);
 
   const alerts = useAlerts(news);
-  const { items: tickerItems, status: tickerStatus } = useTickerData(news);
+  const { items: tickerItems, status: tickerStatus, lastUpdate: tickerLastUpdate } = useTickerData(news);
 
   // MarketSidebar handles its own data internally
 
@@ -97,7 +97,7 @@ function App() {
         onTrendingToggle={() => setTrendingOpen(true)}
       />
       <ErrorBoundary name="Ticker">
-        <Ticker items={tickerItems} status={tickerStatus} />
+        <Ticker items={tickerItems} status={tickerStatus} lastUpdate={tickerLastUpdate} />
       </ErrorBoundary>
       <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} loading={loading} />
       <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} bookmarkCount={bookmarks.length} />

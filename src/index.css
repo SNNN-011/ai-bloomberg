@@ -267,6 +267,18 @@ html.dark body {
   will-change: opacity;
 }
 
+/* Price change flash — green for up, red for down */
+@keyframes flashGreen {
+  0% { background-color: rgba(16, 185, 129, 0.2); }
+  100% { background-color: transparent; }
+}
+@keyframes flashRed {
+  0% { background-color: rgba(239, 68, 68, 0.2); }
+  100% { background-color: transparent; }
+}
+.flash-green { animation: flashGreen 0.8s ease-out; }
+.flash-red { animation: flashRed 0.8s ease-out; }
+
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -330,7 +342,9 @@ html.dark body {
   .animate-slideUp,
   .animate-pulse-ring,
   .animate-spin,
-  .animate-pulse {
+  .animate-pulse,
+  .flash-green,
+  .flash-red {
     animation: none;
   }
   .bench-bar {
