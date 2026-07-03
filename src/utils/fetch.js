@@ -49,13 +49,14 @@ export function dedupedFetch(url, fetchFn) {
  */
 export async function fetchWithRetry(url, opts = {}, maxRetries = DEFAULT_RETRIES) {
   return dedupedFetch(url, async () => {
-    const timeout = opts.timeout || DEFAULT_TIMEOUT;
+    const { timeout: customTimeout, signal: customSignal, ...fetchOpts } = opts;
+    const timeout = customTimeout || DEFAULT_TIMEOUT;
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         const res = await fetch(url, {
-          ...opts,
-          signal: opts.signal || AbortSignal.timeout(timeout),
+          ...fetchOpts,
+          signal: customSignal || AbortSignal.timeout(timeout),
         });
 
         if (res.status === 429) {
