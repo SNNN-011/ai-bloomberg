@@ -4,15 +4,31 @@ You are working on **AI Bloomberg**, a real-time AI news dashboard built with Re
 
 ## What This Project Is
 
-A Bloomberg Terminal-style web dashboard for AI/ML news. Dark theme, terminal aesthetic, real-time data from multiple trusted sources. Target audience: AI researchers, engineers, investors who need to stay on top of AI developments.
+A Bloomberg Terminal-style web dashboard for AI & Web3 news. Professional, data-rich, but with **friendly modern UI** — NOT a raw terminal look. Think Bloomberg quality data + Stripe/Linear quality design. Target audience: AI researchers, Web3 builders, crypto investors, tech professionals.
+
+## News Focus
+
+Core topics (must always have coverage):
+- **AI & AI Agents** — LLMs, autonomous agents, coding assistants, AGI developments
+- **Web3 & Blockchain** — DeFi, NFTs, L1/L2 chains, crypto markets, DAOs
+- **AI x Web3 intersection** — AI trading, on-chain AI, decentralized compute, token-gated AI
+- **Tech Industry** — Big tech AI moves, startup funding, open source models
+
+Secondary topics (include when relevant):
+- Robotics, autonomous systems, embodied AI
+- AI regulation, policy, ethics
+- Developer tools, frameworks, infrastructure
+- Quantum computing (when AI-related)
 
 ## Design Language
 
-- **Theme**: Dark mode primary (slate-950 bg, cyan-500 accents)
-- **Font**: Inter for UI, JetBrains Mono for terminal sections
-- **Aesthetic**: Bloomberg Terminal meets modern web. Clean, data-dense, professional.
-- **NO**: rounded-full everywhere, generic shadow-sm, template Tailwind look, AI slop aesthetic
-- **YES**: glass effects, subtle gradients, micro-interactions, typographic hierarchy, data density
+- **Theme**: Dark mode primary (slate-950 bg, cyan-500 accents), light mode support
+- **Font**: Inter for UI, JetBrains Mono for data/numbers
+- **Aesthetic**: Bloomberg data density + Stripe polish + Linear minimalism
+- **NOT**: raw terminal look, monospace everywhere, hacker aesthetic
+- **YES**: clean cards, smooth animations, glass effects, gradients, readable typography, whitespace
+- **Data-rich but scannable**: numbers prominent, colors meaningful, hierarchy clear
+- **Mobile-friendly**: must work beautifully on phones, not just desktop
 
 ## Project Structure
 
