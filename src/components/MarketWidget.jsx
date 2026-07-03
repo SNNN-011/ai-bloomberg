@@ -84,7 +84,7 @@ function MarketRow({ item }) {
 
 export function MarketWidget({ crypto, stocks, status }) {
   return (
-    <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <div className="glass-card bg-white/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-white/[0.06] rounded-xl overflow-hidden glass-highlight">
       {/* Header */}
       <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-2">

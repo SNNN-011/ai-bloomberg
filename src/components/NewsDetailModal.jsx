@@ -30,14 +30,14 @@ export function NewsDetailModal({ news, onClose, isBookmarked, toggleBookmark })
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+        className="glass-card bg-white/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl glass-highlight"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex items-center justify-between">
+        <div className="sticky top-0 glass bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/60 dark:border-white/[0.06] px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className={`text-[10px] font-semibold px-2 py-1 rounded border ${colorClass}`}>
               {(news.category || 'General').toUpperCase()}

@@ -76,6 +76,103 @@ html.dark body {
   letter-spacing: -0.01em;
 }
 
+/* ── Glass Morphism Utilities ─────────────────────────────────────────────── */
+.glass {
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+}
+
+.glass-panel {
+  backdrop-filter: blur(16px) saturate(200%);
+  -webkit-backdrop-filter: blur(16px) saturate(200%);
+}
+
+.glass-card {
+  backdrop-filter: blur(8px) saturate(160%);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+}
+
+/* Gradient border glow (used on hover) */
+.glow-border {
+  position: relative;
+}
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.15), rgba(59, 130, 246, 0.08), transparent 60%);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.glow-border:hover::before {
+  opacity: 1;
+}
+
+/* Subtle top-edge highlight for glass panels */
+.glass-highlight {
+  position: relative;
+}
+.glass-highlight::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 5%;
+  right: 5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  pointer-events: none;
+}
+
+/* Gradient accent line (left or top) */
+.gradient-accent-left {
+  position: relative;
+}
+.gradient-accent-left::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.4), rgba(59, 130, 246, 0.2), transparent);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* ── Gradient focus ring (search inputs, interactive cards) ──────────────── */
+.gradient-focus:focus-within {
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.3), 0 0 12px -4px rgba(34, 211, 238, 0.15);
+}
+
+/* Horizontal gradient fade for ticker edges */
+.ticker-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+}
+
+/* Gradient accent on active tab pill */
+.tab-active-gradient {
+  background: linear-gradient(135deg, #0891b2, #06b6d4, #2563eb);
+  background-size: 200% 200%;
+}
+
+/* Ambient gradient glow for panels (subtle background shimmer) */
+.ambient-glow {
+  position: relative;
+}
+.ambient-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 20% 0%, rgba(34, 211, 238, 0.04), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 /* ── Scrollbar utilities ──────────────────────────────────────────────────── */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

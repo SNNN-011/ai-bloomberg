@@ -165,7 +165,7 @@ function Section({ label, color, children, defaultOpen = true }) {
     emerald: 'text-emerald-400',
   };
   return (
-    <div className="border-t border-slate-800/50">
+    <div className="border-t border-white/[0.06]">
       <button onClick={() => setOpen(!open)}
         className="w-full px-3 pt-2 pb-1 flex items-center gap-1.5 hover:bg-slate-800/30 transition-colors cursor-pointer">
         <span className="text-slate-600">{open ? '├─' : '├─'}</span>
@@ -205,7 +205,7 @@ export function LeftSidebarContent({ newsItems, alerts }) {
   return (
     <>
       {/* Header */}
-      <div className="px-3 pt-4 pb-3 border-b border-slate-800/80 shrink-0">
+      <div className="px-3 pt-4 pb-3 border-b border-white/[0.06] shrink-0">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <span className="text-slate-600">┌─</span>
@@ -286,7 +286,7 @@ export function LeftSidebarContent({ newsItems, alerts }) {
       </div>
 
       {/* Footer */}
-      <div className="px-3 py-2 border-t border-slate-800/80 text-[9px] text-slate-600 flex items-center justify-between shrink-0">
+      <div className="px-3 py-2 border-t border-white/[0.06] text-[9px] text-slate-600 flex items-center justify-between shrink-0">
         <span>{crypto.length + stocks.length} market items</span>
         <span className="text-slate-700">{newsItems?.length || 0} articles</span>
       </div>
@@ -297,7 +297,7 @@ export function LeftSidebarContent({ newsItems, alerts }) {
 // ── Main Left Sidebar (desktop) ──────────────────────────────────────────
 export function LeftSidebar({ newsItems, alerts }) {
   return (
-    <aside className="hidden lg:flex flex-col w-[260px] fixed top-0 left-0 h-screen z-40 border-r border-slate-800 bg-black/95 font-mono text-[12px] leading-relaxed">
+    <aside className="hidden lg:flex flex-col w-[260px] fixed top-0 left-0 h-screen z-40 glass-panel border-r border-white/[0.06] bg-slate-950/80 dark:bg-slate-950/70 font-mono text-[12px] leading-relaxed glass-highlight">
       <LeftSidebarContent newsItems={newsItems} alerts={alerts} />
     </aside>
   );

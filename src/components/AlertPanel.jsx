@@ -12,7 +12,7 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <div className="glass-card bg-white/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-white/[0.06] rounded-xl overflow-hidden glass-highlight">
       {/* Header */}
       <button
         onClick={() => setShowPanel(!showPanel)}

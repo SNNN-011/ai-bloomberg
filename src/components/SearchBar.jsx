@@ -1,9 +1,9 @@
 export function SearchBar({ searchQuery, setSearchQuery, onSearch, loading }) {
   return (
-    <div className="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
+    <div className="glass glass-highlight bg-white/60 dark:bg-slate-900/40 border-b border-slate-200/40 dark:border-slate-800/30">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3">
         <div className="flex items-center gap-2 sm:gap-4">
-          <div className="flex-1 relative">
+          <div className="flex-1 relative gradient-focus rounded-lg">
             <input
               type="text"
               value={searchQuery}

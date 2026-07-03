@@ -112,7 +112,7 @@ function App() {
       <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} loading={loading} />
       <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} bookmarkCount={bookmarks.length} />
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3 ambient-glow">
         <div className="grid grid-cols-1 gap-3">
           <div>
             <Stats
@@ -231,7 +231,7 @@ function App() {
           </div>
         </div>
 
-        <footer className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-slate-200 dark:border-slate-800 text-center pb-8">
+        <footer className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-slate-200/60 dark:border-white/[0.06] text-center pb-8">
           <p className="text-[10px] sm:text-xs text-slate-500">
             Last updated: {lastUpdated.toLocaleTimeString()} EST • Live from Google News, Hacker News, Reddit, X.com, ArXiv
           </p>
@@ -257,13 +257,13 @@ function App() {
 
       {/* Mobile drawers */}
       <MobileDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} side="left">
-        <div className="flex flex-col h-full bg-black/95 font-mono text-[12px] leading-relaxed">
+        <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 font-mono text-[12px] leading-relaxed">
           <LeftSidebarContent newsItems={news} alerts={alerts} />
         </div>
       </MobileDrawer>
 
       <MobileDrawer open={trendingOpen} onClose={() => setTrendingOpen(false)} side="right">
-        <div className="flex flex-col h-full bg-black/95 font-mono text-[12px] leading-relaxed">
+        <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 font-mono text-[12px] leading-relaxed">
           <TrendingContent onPoll={() => fetchNews(searchQuery, true)} />
         </div>
       </MobileDrawer>

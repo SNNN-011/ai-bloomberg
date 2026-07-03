@@ -11,8 +11,8 @@ export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle }) {
   const dateString = time.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
   return (
-    <header className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="border-b border-slate-200/70 dark:border-slate-800/50">
+    <header className="glass glass-highlight bg-white/80 dark:bg-slate-950/70 border-b border-slate-200/50 dark:border-slate-800/40 transition-colors">
+      <div className="border-b border-slate-200/50 dark:border-slate-800/30">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 sm:gap-4 text-slate-500 dark:text-slate-400">
             <span className="hidden sm:inline typo-caption">{dateString}</span>

@@ -73,7 +73,7 @@ export function TrendingContent({ onPoll }) {
   return (
     <>
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-800/80">
+      <div className="px-4 pt-4 pb-3 border-b border-white/[0.06]">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <span className="text-slate-600">┌─</span>
@@ -169,7 +169,7 @@ export function TrendingContent({ onPoll }) {
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-2 border-t border-slate-800/80 text-[10px] text-slate-600 flex items-center justify-between">
+      <div className="px-4 py-2 border-t border-white/[0.06] text-[10px] text-slate-600 flex items-center justify-between">
         <span>{history.length} entries</span>
         <span className="text-slate-700">github.com/trending</span>
       </div>
@@ -179,7 +179,7 @@ export function TrendingContent({ onPoll }) {
 
 export function TrendingTerminal({ onPoll }) {
   return (
-    <aside className="hidden xl:flex flex-col w-[320px] fixed top-0 right-0 h-screen z-40 border-l border-slate-800 bg-black/95 font-mono text-[12px] leading-relaxed">
+    <aside className="hidden xl:flex flex-col w-[320px] fixed top-0 right-0 h-screen z-40 glass-panel border-l border-white/[0.06] bg-slate-950/80 dark:bg-slate-950/70 font-mono text-[12px] leading-relaxed glass-highlight">
       <TrendingContent onPoll={onPoll} />
     </aside>
   );

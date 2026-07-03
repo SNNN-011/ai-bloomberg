@@ -1,8 +1,9 @@
 # Archived Reviews
 
-## 2026-07-03T21:30:00Z — p3-request-dedup — PASS ✅
-- `dedupedFetch()` clean, auto-cleanup via `.finally()`, composite search dedup correct
-- Cache-first before dedup — correct ordering
-- 8 files migrated, zero remaining direct `fetch()` in components/hooks
-- Build 259.26kB, lint 0 errors (12 pre-existing warnings)
-- Notes: `opts.timeout` leaks into fetch spread (harmless, pre-existing)
+## p4-typography-hierarchy — Minor Issues (archived 2026-07-04)
+1. **MainNews category badge not updated**: NewsCard uses `typo-label` on category badge, but MainNews still uses `font-semibold`. Same semantic element, inconsistent styling.
+2. **SentimentBar label mismatch**: Top-right sentiment label uses `typo-data-sm` (JetBrains Mono), but legend labels use `typo-caption` (Inter).
+3. **`typo-data-sm` missing line-height**: `typo-data` has `line-height: 1`, `typo-data-sm` omits it.
+4. **Redundant `leading-tight` on MainNews h2**: `typo-headline` already sets `line-height: 1.2`. The `leading-tight` class is overridden but adds confusion.
+
+All 4 are cosmetic inconsistencies, not bugs. Typography hierarchy itself is solid — follows Bloomberg-grade data density with modern polish.

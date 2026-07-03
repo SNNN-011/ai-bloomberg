@@ -101,9 +101,9 @@ export function HFTrendingModels() {
   });
 
   return (
-    <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <div className="glass-card bg-white/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-white/[0.06] rounded-xl overflow-hidden glass-highlight">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+      <div className="px-4 py-3 border-b border-slate-200/60 dark:border-white/[0.06] flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <svg className="w-4 h-4 text-yellow-500" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
@@ -126,7 +126,7 @@ export function HFTrendingModels() {
       </div>
 
       {/* Controls */}
-      <div className="px-4 py-2 flex items-center gap-2 flex-wrap border-b border-slate-200 dark:border-slate-800">
+      <div className="px-4 py-2 flex items-center gap-2 flex-wrap border-b border-slate-200/60 dark:border-white/[0.06]">
         <div className="flex gap-1">
           {SORT_OPTIONS.map(opt => (
             <button
@@ -174,7 +174,7 @@ export function HFTrendingModels() {
         <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
           <table className="w-full text-[11px]">
             <thead className="sticky top-0 bg-white dark:bg-slate-900 z-10">
-              <tr className="border-b border-slate-200 dark:border-slate-800">
+              <tr className="border-b border-slate-200/60 dark:border-white/[0.06]">
                 <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400 w-8">#</th>
                 <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400">Model</th>
                 <th className="px-3 py-2 text-left font-semibold text-slate-500 dark:text-slate-400">Type</th>
@@ -189,7 +189,7 @@ export function HFTrendingModels() {
               {filtered.map((model, i) => (
                 <tr
                   key={model.id}
-                  className={`border-b border-slate-100 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors ${
+                  className={`border-b border-slate-100/60 dark:border-white/[0.03] hover:bg-slate-50/60 dark:hover:bg-white/[0.03] transition-colors ${
                     i === 0 ? 'bg-yellow-50/30 dark:bg-yellow-900/10' : ''
                   }`}
                 >
@@ -230,7 +230,7 @@ export function HFTrendingModels() {
       )}
 
       {/* Footer */}
-      <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div className="px-4 py-2 border-t border-slate-200/60 dark:border-white/[0.06] flex items-center justify-between">
         <span className="text-[10px] text-slate-500">
           {filtered.length} models • {SORT_OPTIONS.find(o => o.value === sortBy)?.label}
         </span>

@@ -149,9 +149,9 @@ export function BenchmarkTracker() {
   const maxScore = Math.max(...scores, 1);
 
   return (
-    <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+    <div className="glass-card bg-white/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-white/[0.06] rounded-xl overflow-hidden glass-highlight">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div className="px-4 py-3 border-b border-slate-200/60 dark:border-white/[0.06] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <svg className="w-4 h-4 text-purple-500 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -162,7 +162,7 @@ export function BenchmarkTracker() {
       </div>
 
       {/* Benchmark tabs */}
-      <div className="px-4 py-2 border-b border-slate-200 dark:border-slate-800 flex gap-1 overflow-x-auto scrollbar-hide">
+      <div className="px-4 py-2 border-b border-slate-200/60 dark:border-white/[0.06] flex gap-1 overflow-x-auto scrollbar-hide">
         {BENCHMARK_FIELDS.map((b, i) => (
           <button
             key={b.key}

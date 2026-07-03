@@ -20,8 +20,8 @@ export function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) 
   return (
     <article
       onClick={() => onOpen(news)}
-      className={`news-card bg-white dark:bg-slate-900/50 border rounded-lg p-4 mb-3 hover:border-cyan-500/40 active:scale-[0.99] transition-all cursor-pointer group ${
-        flash ? 'border-cyan-400 dark:border-cyan-400 animate-flash-news' : 'border-slate-200 dark:border-slate-800'
+      className={`news-card glass-card glow-border bg-white/60 dark:bg-slate-900/30 border rounded-lg p-4 mb-3 hover:border-cyan-500/30 active:scale-[0.99] transition-all cursor-pointer group gradient-accent-left ${
+        flash ? 'border-cyan-400 dark:border-cyan-400 animate-flash-news' : 'border-slate-200/60 dark:border-white/[0.06]'
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-1.5">
