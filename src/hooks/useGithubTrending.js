@@ -73,11 +73,9 @@ function reconcile(prevRepos, prevHistory, incoming) {
 }
 
 export function useGithubTrending() {
-  const persisted = loadPersisted();
-
-  const [repos, setRepos] = useState(persisted?.repos ?? []);
-  const [history, setHistory] = useState(persisted?.history ?? []);
-  const [lastPoll, setLastPoll] = useState(persisted?.lastPoll ?? null);
+  const [repos, setRepos] = useState(() => loadPersisted()?.repos ?? []);
+  const [history, setHistory] = useState(() => loadPersisted()?.history ?? []);
+  const [lastPoll, setLastPoll] = useState(() => loadPersisted()?.lastPoll ?? null);
   const [status, setStatus] = useState('idle'); // idle | loading | live | stale
   const [now, setNow] = useState(Date.now());
 
