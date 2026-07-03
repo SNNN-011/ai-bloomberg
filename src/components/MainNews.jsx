@@ -1,16 +1,31 @@
+import { memo, useCallback } from 'react';
 import { BookmarkButton } from './BookmarkButton';
 import { SourceBadge, SentimentDot, estimateReadTime } from './SourceBadge';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 
 export { CATEGORY_COLORS };
 
-export function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
+export const MainNews = memo(function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
+  if (!news) return null;
+
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
   const readTime = estimateReadTime(news.summary);
 
+  const handleClick = useCallback(() => onOpen(news), [onOpen, news]);
+  const handleKeyDown = useCallback((e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onOpen(news);
+    }
+  }, [onOpen, news]);
+
   return (
     <article
-      onClick={() => onOpen(news)}
+      role="button"
+      tabIndex={0}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      aria-label={`${news.category || 'General'}: ${news.title}`}
       className={`news-card glass-card glow-border bg-white/70 dark:bg-slate-900/30 border rounded-xl p-5 mb-3 hover:border-cyan-500/30 hover:shadow-lg hover:shadow-cyan-500/5 active:scale-[0.99] transition-all duration-200 cursor-pointer group gradient-accent-left ${
         flash ? 'border-cyan-400 dark:border-cyan-400 animate-flash-news' : 'border-slate-200/60 dark:border-white/[0.06]'
       }`}
@@ -54,4 +69,4 @@ export function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) 
       </div>
     </article>
   );
-}
+});
