@@ -195,26 +195,69 @@ async function fetchTechRSS() {
   return merged;
 }
 
-// ── Source 5: ArXiv recent AI papers ───────────────────────────────────────
+// ── Source 5: ArXiv recent AI papers (direct API, no proxy) ────────────────
+function parseArxivAtom(xmlText) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  const entries = doc.querySelectorAll('entry');
+
+  return Array.from(entries).map(entry => {
+    const getText = (tag) => {
+      const el = entry.getElementsByTagName(tag)[0];
+      return el ? el.textContent.trim() : '';
+    };
+
+    const title = getText('title').replace(/\s+/g, ' ').trim();
+    const summary = getText('summary').replace(/\s+/g, ' ').trim().slice(0, 280);
+
+    // Get the abstract link (not the PDF link)
+    const links = entry.getElementsByTagName('link');
+    let link = '';
+    for (const l of links) {
+      if (l.getAttribute('type') === 'text/html' || !l.getAttribute('type')) {
+        link = l.getAttribute('href') || '';
+        break;
+      }
+    }
+    if (!link && links.length > 0) link = links[0].getAttribute('href') || '';
+
+    const published = getText('published');
+    const updated = getText('updated');
+    const dateStr = published || updated;
+    const date = dateStr ? new Date(dateStr) : new Date();
+
+    // Collect all authors
+    const authorEls = entry.getElementsByTagName('author');
+    const authors = Array.from(authorEls).map(a => {
+      const name = a.getElementsByTagName('name')[0];
+      return name ? name.textContent.trim() : '';
+    }).filter(Boolean);
+
+    const authorStr = authors.length > 2
+      ? `${authors[0]}, ${authors[1]} et al.`
+      : authors.join(', ');
+
+    return {
+      id: hashId(link),
+      title,
+      summary: summary ? (authorStr ? `${summary} [${authorStr}]` : summary) : title,
+      source: 'arXiv',
+      url: link,
+      publishedAt: date.toISOString(),
+      time: formatRelativeTime(date),
+      category: 'Research',
+    };
+  }).filter(n => n.title && n.url);
+}
+
 async function fetchArxivAI() {
   const cats = ['cs.AI', 'cs.CL', 'cs.LG', 'cs.CV'];
   const cat = cats[Math.floor(Math.random() * cats.length)];
-  const rssUrl = `http://export.arxiv.org/api/query?search_query=cat:${cat}&sortBy=submittedDate&sortOrder=descending&max_results=15`;
-  const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-  const res = await fetch(apiUrl, { signal: AbortSignal.timeout(15000) });
+  const url = `https://export.arxiv.org/api/query?search_query=cat:${cat}&sortBy=submittedDate&sortOrder=descending&max_results=15`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`ArXiv HTTP ${res.status}`);
-  const data = await res.json();
-  if (data.status !== 'ok') throw new Error(`rss2json arxiv: ${data.message}`);
-  return (data.items || []).slice(0, 15).map(item => {
-    const title = (item.title || '').replace(/\s+/g, ' ').trim();
-    const descRaw = item.description || item.content || '';
-    const summary = stripHtml(descRaw).slice(0, 280);
-    const link = item.link || '';
-    const pubDate = item.pubDate || '';
-    const date = pubDate ? new Date(pubDate) : new Date();
-    const author = item.author || '';
-    return { id: hashId(link), title, summary: summary ? `${summary} [${author}]` : title, source: `arXiv ${cat}`, url: link, publishedAt: date.toISOString(), time: formatRelativeTime(date), category: 'Research' };
-  }).filter(n => n.title && n.url);
+  const xmlText = await res.text();
+  return parseArxivAtom(xmlText);
 }
 
 // ── Merge / dedupe ─────────────────────────────────────────────────────────
