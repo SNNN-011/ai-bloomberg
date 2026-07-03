@@ -179,17 +179,18 @@ function Section({ label, color, children, defaultOpen = true }) {
   );
 }
 
-// ── Main Left Sidebar ───────────────────────────────────────────────────────
-export function LeftSidebar({ newsItems, alerts }) {
+/**
+ * LeftSidebarContent — the inner sidebar widgets, reusable in both
+ * the fixed desktop sidebar and the mobile drawer.
+ */
+export function LeftSidebarContent({ newsItems, alerts }) {
   const { crypto, stocks, status, lastFetch, isRefreshing, refresh } = useMarketData(newsItems);
 
-  // Real-time stats from news
   const stats = useMemo(() => {
     if (!newsItems || newsItems.length === 0) return null;
     return computeStats(newsItems);
   }, [newsItems]);
 
-  // Live update ticker
   const [tick, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 30000); return () => clearInterval(id); }, []);
 
@@ -202,7 +203,7 @@ export function LeftSidebar({ newsItems, alerts }) {
   const s = statusMap[status] || statusMap.idle;
 
   return (
-    <aside className="hidden lg:flex flex-col w-[260px] fixed top-0 left-0 h-screen z-40 border-r border-slate-800 bg-black/95 font-mono text-[12px] leading-relaxed">
+    <>
       {/* Header */}
       <div className="px-3 pt-4 pb-3 border-b border-slate-800/80 shrink-0">
         <div className="flex items-center justify-between mb-2">
@@ -289,6 +290,15 @@ export function LeftSidebar({ newsItems, alerts }) {
         <span>{crypto.length + stocks.length} market items</span>
         <span className="text-slate-700">{newsItems?.length || 0} articles</span>
       </div>
+    </>
+  );
+}
+
+// ── Main Left Sidebar (desktop) ──────────────────────────────────────────
+export function LeftSidebar({ newsItems, alerts }) {
+  return (
+    <aside className="hidden lg:flex flex-col w-[260px] fixed top-0 left-0 h-screen z-40 border-r border-slate-800 bg-black/95 font-mono text-[12px] leading-relaxed">
+      <LeftSidebarContent newsItems={newsItems} alerts={alerts} />
     </aside>
   );
 }

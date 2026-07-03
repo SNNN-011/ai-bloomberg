@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export function Header({ theme, toggleTheme }) {
+export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle }) {
   const [time, setTime] = useState(new Date());
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
@@ -50,6 +50,17 @@ export function Header({ theme, toggleTheme }) {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Mobile hamburger — left sidebar */}
+            <button
+              onClick={onMenuToggle}
+              className="lg:hidden p-1.5 -ml-1.5 text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+              aria-label="Open sidebar"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
             <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm sm:text-lg">AI</span>
             </div>
@@ -58,8 +69,20 @@ export function Header({ theme, toggleTheme }) {
               <p className="text-[9px] sm:text-[10px] text-slate-500 tracking-widest uppercase">Artificial Intelligence Intelligence</p>
             </div>
           </div>
-          <div className="text-right hidden md:block">
-            <p className="text-xs text-slate-500">Powered by Real-time Web Search</p>
+          <div className="flex items-center gap-2">
+            <div className="text-right hidden md:block">
+              <p className="text-xs text-slate-500">Powered by Real-time Web Search</p>
+            </div>
+            {/* Mobile trending toggle — right sidebar */}
+            <button
+              onClick={onTrendingToggle}
+              className="xl:hidden p-1.5 text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+              aria-label="Open trending"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>

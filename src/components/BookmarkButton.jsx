@@ -3,7 +3,7 @@ export function BookmarkButton({ isBookmarked, onToggle, size = 'sm' }) {
   return (
     <button
       onClick={(e) => { e.stopPropagation(); onToggle(); }}
-      className={`text-slate-400 hover:text-cyan-500 transition-colors ${isBookmarked ? 'text-cyan-500' : ''}`}
+      className={`p-1.5 -m-1 sm:p-0 sm:m-0 text-slate-400 hover:text-cyan-500 transition-colors ${isBookmarked ? 'text-cyan-500' : ''}`}
       aria-label={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
     >
       <svg className={sizeClass} fill={isBookmarked ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">

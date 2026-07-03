@@ -6,9 +6,9 @@ import { useSearch } from './hooks/useSearch';
 import { useAlerts } from './hooks/useAlerts';
 import { computeStats, overallSentiment } from './utils/extractData';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { TrendingTerminal } from './components/TrendingTerminal';
+import { TrendingTerminal, TrendingContent } from './components/TrendingTerminal';
 import { SentimentBar } from './components/SentimentBar';
-import { LeftSidebar } from './components/LeftSidebar';
+import { LeftSidebar, LeftSidebarContent } from './components/LeftSidebar';
 import { Header } from './components/Header';
 import { Ticker } from './components/Ticker';
 import { SearchBar } from './components/SearchBar';
@@ -17,6 +17,7 @@ import { Stats } from './components/Stats';
 import { MainNews } from './components/MainNews';
 import { NewsCard } from './components/NewsCard';
 import { EmptyState } from './components/EmptyState';
+import { MobileDrawer } from './components/MobileDrawer';
 
 // Lazy-loaded components (not needed for initial render)
 const NewsDetailModal = lazy(() => import('./components/NewsDetailModal').then(m => ({ default: m.NewsDetailModal })));
@@ -47,6 +48,10 @@ function App() {
   const { searchQuery, setSearchQuery, handleSearch } = useSearch(fetchNews);
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedNews, setSelectedNews] = useState(null);
+
+  // Mobile drawer state
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [trendingOpen, setTrendingOpen] = useState(false);
 
   const alerts = useAlerts(news);
 
@@ -95,7 +100,12 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors lg:pl-[260px] xl:pr-[336px]">
-      <Header theme={theme} toggleTheme={toggleTheme} />
+      <Header
+        theme={theme}
+        toggleTheme={toggleTheme}
+        onMenuToggle={() => setSidebarOpen(true)}
+        onTrendingToggle={() => setTrendingOpen(true)}
+      />
       <ErrorBoundary name="Ticker">
         <Ticker items={tickerItems} />
       </ErrorBoundary>
@@ -196,7 +206,7 @@ function App() {
             )}
 
             {!isSpecialView && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-2">
                 {restNews.map((item) => (
                   <NewsCard
                     key={item.id}
@@ -221,7 +231,7 @@ function App() {
           </div>
         </div>
 
-        <footer className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-slate-200 dark:border-slate-800 text-center">
+        <footer className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-slate-200 dark:border-slate-800 text-center pb-8">
           <p className="text-[10px] sm:text-xs text-slate-500">
             Last updated: {lastUpdated.toLocaleTimeString()} EST • Live from Google News, Hacker News, Reddit, X.com, ArXiv
           </p>
@@ -237,12 +247,26 @@ function App() {
         />
       </Suspense>
 
+      {/* Desktop sidebars */}
       <ErrorBoundary name="Sidebar">
         <LeftSidebar newsItems={news} alerts={alerts} />
       </ErrorBoundary>
       <ErrorBoundary name="Trending">
         <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} />
       </ErrorBoundary>
+
+      {/* Mobile drawers */}
+      <MobileDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} side="left">
+        <div className="flex flex-col h-full bg-black/95 font-mono text-[12px] leading-relaxed">
+          <LeftSidebarContent newsItems={news} alerts={alerts} />
+        </div>
+      </MobileDrawer>
+
+      <MobileDrawer open={trendingOpen} onClose={() => setTrendingOpen(false)} side="right">
+        <div className="flex flex-col h-full bg-black/95 font-mono text-[12px] leading-relaxed">
+          <TrendingContent onPoll={() => fetchNews(searchQuery, true)} />
+        </div>
+      </MobileDrawer>
     </div>
   );
 }

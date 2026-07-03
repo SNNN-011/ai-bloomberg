@@ -30,12 +30,14 @@ const STATUS_STYLES = {
   idle: { dot: 'bg-slate-500', text: 'text-slate-500', label: 'IDLE' },
 };
 
-export function TrendingTerminal({ onPoll }) {
+/**
+ * TrendingContent — inner content for reuse in both fixed sidebar and mobile drawer.
+ */
+export function TrendingContent({ onPoll }) {
   const { history, status, lastPoll, secondsToNext, refresh } = useGithubTrending();
   const listRef = useRef(null);
   const [flashIds, setFlashIds] = useState(() => new Set());
 
-  // Trigger a brief flash on entries marked as 'new' whenever history changes.
   const lastHistoryRef = useRef([]);
   useEffect(() => {
     const prevKeys = new Set(lastHistoryRef.current.map((h) => `${h.ts}-${h.repo.id}`));
@@ -49,11 +51,9 @@ export function TrendingTerminal({ onPoll }) {
         incomingNew.forEach((h) => next.add(`${h.ts}-${h.repo.id}`));
         return next;
       });
-      // Auto-scroll to top if user is near the top.
       if (listRef.current && listRef.current.scrollTop < 80) {
         listRef.current.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      // Clear flash markers after the animation completes.
       const t = setTimeout(() => {
         setFlashIds((prev) => {
           const next = new Set(prev);
@@ -71,7 +71,7 @@ export function TrendingTerminal({ onPoll }) {
   const s = STATUS_STYLES[status] || STATUS_STYLES.idle;
 
   return (
-    <aside className="hidden xl:flex flex-col w-[320px] fixed top-0 right-0 h-screen z-40 border-l border-slate-800 bg-black/95 font-mono text-[12px] leading-relaxed">
+    <>
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-slate-800/80">
         <div className="flex items-center justify-between mb-2">
@@ -105,7 +105,6 @@ export function TrendingTerminal({ onPoll }) {
 
       {/* List */}
       <div ref={listRef} className="flex-1 overflow-y-auto terminal-scroll">
-        {/* GitHub Trending */}
         <div className="px-2 py-2">
           {history.length === 0 ? (
             <div className="px-2 py-6 text-slate-600 text-[11px]">
@@ -174,6 +173,14 @@ export function TrendingTerminal({ onPoll }) {
         <span>{history.length} entries</span>
         <span className="text-slate-700">github.com/trending</span>
       </div>
+    </>
+  );
+}
+
+export function TrendingTerminal({ onPoll }) {
+  return (
+    <aside className="hidden xl:flex flex-col w-[320px] fixed top-0 right-0 h-screen z-40 border-l border-slate-800 bg-black/95 font-mono text-[12px] leading-relaxed">
+      <TrendingContent onPoll={onPoll} />
     </aside>
   );
 }

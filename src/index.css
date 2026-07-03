@@ -196,10 +196,29 @@ table {
   border-collapse: collapse;
 }
 
-/* ── Safe area for notch phones ───────────────────────────────────────────── */
+/* ── Mobile drawer helpers ─────────────────────────────────────────────────── */
+.mobile-drawer-open {
+  overflow: hidden;
+}
+
+/* Touch-friendly tap highlight override */
+@supports (-webkit-tap-highlight-color: transparent) {
+  .news-card {
+    -webkit-tap-highlight-color: rgba(34, 211, 238, 0.1);
+  }
+}
+
+/* Safe area for notch phones */
 @supports (padding-top: env(safe-area-inset-top)) {
   header {
     padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Safe area bottom for phones with home bar */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  footer {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 }
 
