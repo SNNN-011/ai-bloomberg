@@ -17,7 +17,7 @@ export function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount 
             >
               {cat}
               {cat === 'Bookmarks' && bookmarkCount > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.5 bg-cyan-500/30 rounded text-[10px]">{bookmarkCount}</span>
+                <span className="typo-data ml-1.5 px-1.5 py-0.5 bg-cyan-500/30 rounded text-[10px]">{bookmarkCount}</span>
               )}
             </button>
           ))}

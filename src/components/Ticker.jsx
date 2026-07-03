@@ -9,9 +9,9 @@ export function Ticker({ items }) {
             key={i}
             className="inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 border-r border-slate-200 dark:border-slate-800"
           >
-            <span className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">{item.symbol}</span>
-            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">{item.name}</span>
-            <span className={`text-[11px] sm:text-xs font-medium ${item.positive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+            <span className="typo-data text-[11px] sm:text-xs text-slate-700 dark:text-slate-300">{item.symbol}</span>
+            <span className="typo-caption text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">{item.name}</span>
+            <span className={`typo-data-sm text-[11px] sm:text-xs ${item.positive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               {item.change}
             </span>
             <span className="text-slate-300 dark:text-slate-700 mx-2">•</span>

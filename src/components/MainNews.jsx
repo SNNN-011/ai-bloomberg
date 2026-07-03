@@ -33,13 +33,13 @@ export function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) 
         </div>
         <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} size="lg" />
       </div>
-      <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors mb-1.5 leading-tight">
+      <h2 className="text-base sm:text-lg typo-headline text-slate-900 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors mb-1.5 leading-tight">
         {news.title}
       </h2>
-      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mb-2 line-clamp-2">
+      <p className="typo-body text-[11px] text-slate-600 dark:text-slate-400 mb-2 line-clamp-2">
         {news.summary}
       </p>
-      <div className="flex items-center justify-between text-[10px]">
+      <div className="flex items-center justify-between typo-caption text-[10px]">
         <span className="text-slate-500">via {news.source}</span>
         <span className="text-cyan-600 dark:text-cyan-400 font-medium">Read more →</span>
       </div>

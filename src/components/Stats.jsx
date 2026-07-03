@@ -14,8 +14,8 @@ export function Stats({ newsCount, lastUpdated, refreshCountdown, onRefresh, loa
         { label: 'Next Refresh', value: formatCountdown(refreshCountdown), color: 'text-purple-600 dark:text-purple-400' },
       ].map((stat, i) => (
         <div key={i} className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-lg p-2">
-          <p className="text-[8px] text-slate-500 uppercase tracking-wider">{stat.label}</p>
-          <p className={`text-sm font-semibold ${stat.color}`}>{stat.value}</p>
+          <p className="typo-label text-[8px] text-slate-500">{stat.label}</p>
+          <p className={`typo-data text-sm ${stat.color}`}>{stat.value}</p>
         </div>
       ))}
       <button

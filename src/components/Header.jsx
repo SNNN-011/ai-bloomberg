@@ -15,9 +15,10 @@ export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle }) {
       <div className="border-b border-slate-200/70 dark:border-slate-800/50">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 sm:gap-4 text-slate-500 dark:text-slate-400">
-            <span className="hidden sm:inline">{dateString}</span>
+            <span className="hidden sm:inline typo-caption">{dateString}</span>
             <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">|</span>
-            <span>{timeString} EST</span>
+            <span className="typo-data-sm">{timeString}</span>
+            <span className="text-slate-400 dark:text-slate-500">EST</span>
           </div>
           <div className="flex items-center gap-3 sm:gap-4">
             <button
@@ -65,8 +66,8 @@ export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle }) {
               <span className="text-white font-bold text-sm sm:text-lg">AI</span>
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">AI BLOOMBERG</h1>
-              <p className="text-[9px] sm:text-[10px] text-slate-500 tracking-widest uppercase">Artificial Intelligence Intelligence</p>
+              <h1 className="text-lg sm:text-xl typo-headline text-slate-900 dark:text-slate-100">AI BLOOMBERG</h1>
+              <p className="text-[9px] sm:text-[10px] typo-label text-slate-500">Artificial Intelligence Intelligence</p>
             </div>
           </div>
           <div className="flex items-center gap-2">

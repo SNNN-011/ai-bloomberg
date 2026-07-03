@@ -25,9 +25,9 @@ export function SentimentBar({ sentiment }) {
           <svg className="w-4 h-4 text-cyan-500 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Market Sentiment</h3>
+          <h3 className="typo-subhead text-sm text-slate-700 dark:text-slate-300">Market Sentiment</h3>
         </div>
-        <span className={`text-xs font-medium ${labelColors[label]}`}>
+        <span className={`typo-data-sm text-xs ${labelColors[label]}`}>
           {labelEmoji[label]} {label.charAt(0).toUpperCase() + label.slice(1)}
         </span>
       </div>
@@ -50,21 +50,21 @@ export function SentimentBar({ sentiment }) {
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 bg-emerald-500 rounded-full" />
-            <span className="text-slate-600 dark:text-slate-400">Positive</span>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{positive}</span>
+            <span className="typo-caption text-slate-600 dark:text-slate-400">Positive</span>
+            <span className="typo-data text-emerald-600 dark:text-emerald-400">{positive}</span>
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 bg-slate-400 dark:bg-slate-600 rounded-full" />
-            <span className="text-slate-600 dark:text-slate-400">Neutral</span>
-            <span className="font-semibold text-slate-600 dark:text-slate-400">{neutral}</span>
+            <span className="typo-caption text-slate-600 dark:text-slate-400">Neutral</span>
+            <span className="typo-data text-slate-600 dark:text-slate-400">{neutral}</span>
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 bg-red-500 rounded-full" />
-            <span className="text-slate-600 dark:text-slate-400">Negative</span>
-            <span className="font-semibold text-red-500 dark:text-red-400">{negative}</span>
+            <span className="typo-caption text-slate-600 dark:text-slate-400">Negative</span>
+            <span className="typo-data text-red-500 dark:text-red-400">{negative}</span>
           </span>
         </div>
-        <span className="text-slate-500">{total} articles</span>
+        <span className="typo-caption text-slate-500">{total} articles</span>
       </div>
     </div>
   );
