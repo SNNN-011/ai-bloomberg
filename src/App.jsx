@@ -76,54 +76,53 @@ function App() {
     return () => clearInterval(interval);
   }, [fetchNews, searchQuery, activeCategory, NEWS_REFRESH_INTERVAL]);
 
-  let displayedNews;
-  if (activeCategory === 'Bookmarks') {
-    displayedNews = bookmarks;
-  } else if (activeCategory === 'All' || activeCategory === 'Compare' || activeCategory === 'Benchmarks') {
-    displayedNews = news;
-  } else {
-    displayedNews = news.filter((n) => n.category === activeCategory);
-  }
+  // Memoize filtered + sorted news (expensive — runs filter×4 + sort)
+  const displayedNews = useMemo(() => {
+    let result;
+    if (activeCategory === 'Bookmarks') {
+      result = bookmarks;
+    } else if (activeCategory === 'All' || activeCategory === 'Compare' || activeCategory === 'Benchmarks') {
+      result = news;
+    } else {
+      result = news.filter((n) => n.category === activeCategory);
+    }
 
-  // Apply search filters (category, source, time range)
-  if (filters.categoryFilter && filters.categoryFilter !== 'all' && activeCategory === 'All') {
-    displayedNews = displayedNews.filter(n => n.category === filters.categoryFilter);
-  }
-  if (filters.sources && filters.sources.length > 0 && activeCategory !== 'Bookmarks') {
-    const sourceSet = new Set(filters.sources);
-    displayedNews = displayedNews.filter(n => {
-      // Direct source name match
-      if (n.source && sourceSet.has(n.source)) return true;
-      // Feed-level match (for sources like 'Google News', 'Reddit' where display name ≠ feed)
-      if (n.feed && sourceSet.has(n.feed)) return true;
-      return false;
-    });
-  }
-  if (filters.timeRange && filters.timeRange !== 'all' && activeCategory !== 'Bookmarks') {
-    const now = Date.now();
-    const ms = filters.timeRange === '24h' ? 86400000 : filters.timeRange === '7d' ? 604800000 : 2592000000;
-    displayedNews = displayedNews.filter(n => {
-      const d = new Date(n.publishedAt).getTime();
-      return d > 0 && (now - d) < ms;
-    });
-  }
+    // Apply search filters (category, source, time range)
+    if (filters.categoryFilter && filters.categoryFilter !== 'all' && activeCategory === 'All') {
+      result = result.filter(n => n.category === filters.categoryFilter);
+    }
+    if (filters.sources && filters.sources.length > 0 && activeCategory !== 'Bookmarks') {
+      const sourceSet = new Set(filters.sources);
+      result = result.filter(n => {
+        if (n.source && sourceSet.has(n.source)) return true;
+        if (n.feed && sourceSet.has(n.feed)) return true;
+        return false;
+      });
+    }
+    if (filters.timeRange && filters.timeRange !== 'all' && activeCategory !== 'Bookmarks') {
+      const now = Date.now();
+      const ms = filters.timeRange === '24h' ? 86400000 : filters.timeRange === '7d' ? 604800000 : 2592000000;
+      result = result.filter(n => {
+        const d = new Date(n.publishedAt).getTime();
+        return d > 0 && (now - d) < ms;
+      });
+    }
 
-  // Apply sort
-  if (filters.sort === 'oldest') {
-    displayedNews = [...displayedNews].sort((a, b) => new Date(a.publishedAt) - new Date(b.publishedAt));
-  } else if (filters.sort === 'relevance') {
-    // Relevance: prioritize HN points + comments, then recency
-    displayedNews = [...displayedNews].sort((a, b) => {
-      const scoreA = (a.points || 0) + (a.comments || 0) * 2;
-      const scoreB = (b.points || 0) + (b.comments || 0) * 2;
-      if (scoreA !== scoreB) return scoreB - scoreA;
-      return new Date(b.publishedAt) - new Date(a.publishedAt);
-    });
-  } else {
-    // 'newest' (default): sort by date descending — dedupeAndSort interleaves randomly,
-    // so explicit sort is needed to honor the "Newest" filter option
-    displayedNews = [...displayedNews].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
-  }
+    // Apply sort
+    if (filters.sort === 'oldest') {
+      result = [...result].sort((a, b) => new Date(a.publishedAt) - new Date(b.publishedAt));
+    } else if (filters.sort === 'relevance') {
+      result = [...result].sort((a, b) => {
+        const scoreA = (a.points || 0) + (a.comments || 0) * 2;
+        const scoreB = (b.points || 0) + (b.comments || 0) * 2;
+        if (scoreA !== scoreB) return scoreB - scoreA;
+        return new Date(b.publishedAt) - new Date(a.publishedAt);
+      });
+    } else {
+      result = [...result].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+    }
+    return result;
+  }, [news, bookmarks, activeCategory, filters]);
 
   const mainNews = displayedNews[0];
   const restNews = displayedNews.slice(1);
@@ -143,7 +142,7 @@ function App() {
   }, [displayedNews, isSpecialView, activeCategory]);
 
   const showHero = heroIds.size > 0;
-  const gridNews = showHero ? displayedNews.filter(n => !heroIds.has(n.id)) : displayedNews;
+  const gridNews = useMemo(() => showHero ? displayedNews.filter(n => !heroIds.has(n.id)) : displayedNews, [showHero, displayedNews, heroIds]);
 
   return (
     <>

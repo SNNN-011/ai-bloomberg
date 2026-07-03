@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { BookmarkButton } from './BookmarkButton';
 import { CATEGORY_COLORS } from './MainNews';
 import { SourceBadge, SentimentDot, estimateReadTime } from './SourceBadge';
@@ -15,7 +15,7 @@ const HERO_GRADIENTS = {
   'AI Agents': 'from-cyan-600/20 via-cyan-500/10 to-transparent',
 };
 
-export function HeroSection({ news, onOpen, isBookmarked, toggleBookmark }) {
+export const HeroSection = memo(function HeroSection({ news, onOpen, isBookmarked, toggleBookmark }) {
   const heroItems = useMemo(() => {
     if (!news || news.length === 0) return [];
     // Pick top 3 by relevance (points + comments*2) or recency
@@ -72,7 +72,7 @@ export function HeroSection({ news, onOpen, isBookmarked, toggleBookmark }) {
       </div>
     </section>
   );
-}
+});
 
 function HeroCardLarge({ news, onOpen, isBookmarked, toggleBookmark }) {
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;

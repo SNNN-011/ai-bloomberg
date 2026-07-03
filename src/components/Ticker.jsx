@@ -4,9 +4,9 @@
  * Stocks show news-derived sentiment scores.
  * Shows LIVE indicator with pulse + seconds-ago counter.
  */
-import { useState, useEffect, useRef } from 'react';
+import { memo, useState, useEffect, useRef, useMemo } from 'react';
 
-export function Ticker({ items, status, lastUpdate }) {
+export const Ticker = memo(function Ticker({ items, status, lastUpdate }) {
   const [secondsAgo, setSecondsAgo] = useState(0);
   const prevPrices = useRef({});
   const [flashes, setFlashes] = useState({});
@@ -39,8 +39,10 @@ export function Ticker({ items, status, lastUpdate }) {
     }
   }, [items]);
 
+  // Memoize tripled array for seamless CSS animation loop
+  const doubled = useMemo(() => items && items.length > 0 ? [...items, ...items, ...items] : [], [items]);
+
   if (!items || items.length === 0) return null;
-  const doubled = [...items, ...items, ...items];
 
   return (
     <div className="glass bg-white/50 dark:bg-slate-900/40 border-b border-slate-200/40 dark:border-slate-800/30 overflow-hidden whitespace-nowrap ticker-fade relative">
@@ -100,4 +102,4 @@ export function Ticker({ items, status, lastUpdate }) {
       </div>
     </div>
   );
-}
+});

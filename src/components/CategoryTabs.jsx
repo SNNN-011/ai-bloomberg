@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 const CATEGORIES = [
   'All', 'Models', 'Companies', 'Research', 'Tools', 'Policy',
   'Web3', 'AI Agents', 'DeFi',
@@ -74,7 +76,7 @@ const CATEGORY_ICONS = {
   ),
 };
 
-export function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount }) {
+export const CategoryTabs = memo(function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount }) {
   return (
     <div className="glass glass-highlight bg-white/70 dark:bg-slate-950/60 border-b border-slate-200/40 dark:border-slate-800/30 sticky top-0 z-10">
       <div className="max-w-7xl mx-auto px-3 sm:px-4">
@@ -100,4 +102,4 @@ export function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount 
       </div>
     </div>
   );
-}
+});

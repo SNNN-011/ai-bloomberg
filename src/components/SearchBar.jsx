@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 
 const SOURCES = [
   'Google News', 'Hacker News', 'Reddit', 'arXiv',
@@ -18,7 +18,7 @@ const SORT_OPTIONS = [
 ];
 const FILTER_CATEGORIES = ['Models', 'Companies', 'Research', 'Tools', 'Policy', 'Web3', 'AI Agents', 'General'];
 
-export function SearchBar({ searchQuery, setSearchQuery, onSearch, loading, filters, onFiltersChange }) {
+export const SearchBar = memo(function SearchBar({ searchQuery, setSearchQuery, onSearch, loading, filters, onFiltersChange }) {
   const [showFilters, setShowFilters] = useState(false);
 
   const activeFilterCount = [
@@ -208,4 +208,4 @@ export function SearchBar({ searchQuery, setSearchQuery, onSearch, loading, filt
       </div>
     </div>
   );
-}
+});

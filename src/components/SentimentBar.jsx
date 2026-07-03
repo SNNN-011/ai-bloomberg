@@ -1,4 +1,6 @@
-export function SentimentBar({ sentiment }) {
+import { memo } from 'react';
+
+export const SentimentBar = memo(function SentimentBar({ sentiment }) {
   if (!sentiment || sentiment.total === 0) return null;
 
   const { positive, negative, neutral, total, label } = sentiment;
@@ -68,4 +70,4 @@ export function SentimentBar({ sentiment }) {
       </div>
     </div>
   );
-}
+});

@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import { BookmarkButton } from './BookmarkButton';
 import { CATEGORY_COLORS } from './MainNews';
 import { SourceBadge, SentimentDot, estimateReadTime } from './SourceBadge';
 
-export function NewsCard({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
+export const NewsCard = memo(function NewsCard({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
   const readTime = estimateReadTime(news.summary);
 
@@ -46,4 +47,4 @@ export function NewsCard({ news, onOpen, isBookmarked, toggleBookmark, flash }) 
       </div>
     </article>
   );
-}
+});

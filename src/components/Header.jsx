@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { memo, useState, useEffect } from 'react';
 
-export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle, triggeredCount = 0, onAlertToggle }) {
+export const Header = memo(function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle, triggeredCount = 0, onAlertToggle }) {
   const [time, setTime] = useState(new Date());
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
@@ -104,4 +104,4 @@ export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle, tri
       </div>
     </header>
   );
-}
+});

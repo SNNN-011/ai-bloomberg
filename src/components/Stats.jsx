@@ -1,10 +1,12 @@
+import { memo } from 'react';
+
 function formatCountdown(seconds) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export function Stats({ newsCount, lastUpdated, refreshCountdown, onRefresh, loading }) {
+export const Stats = memo(function Stats({ newsCount, lastUpdated, refreshCountdown, onRefresh, loading }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-1.5 mb-3">
       {[
@@ -30,4 +32,4 @@ export function Stats({ newsCount, lastUpdated, refreshCountdown, onRefresh, loa
       </button>
     </div>
   );
-}
+});
