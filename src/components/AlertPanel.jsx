@@ -29,7 +29,7 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
               </span>
             )}
           </div>
-          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Alerts</span>
+          <span className="typo-subhead text-sm text-slate-700 dark:text-slate-300">Alerts</span>
           <span className="text-[10px] text-slate-500">{alerts.length} active</span>
         </div>
         <svg className={`w-4 h-4 text-slate-400 transition-transform ${showPanel ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -38,7 +38,7 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
       </button>
 
       {showPanel && (
-        <div className="px-4 pb-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="px-4 pb-4 border-t border-slate-100/60 dark:border-white/[0.04]">
           {/* Add alert input */}
           <div className="flex gap-2 mt-3 mb-3">
             <input

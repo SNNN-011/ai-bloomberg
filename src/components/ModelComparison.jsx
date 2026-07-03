@@ -42,8 +42,8 @@ function ScoreBar({ score, maxScore }) {
   const pct = maxScore > 0 ? (num / maxScore) * 100 : 0;
   return (
     <div className="flex items-center gap-2">
-      <span className="font-mono text-[11px] text-slate-300 w-20 text-right">{score}</span>
-      <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden max-w-[80px]">
+      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 w-20 text-right">{score}</span>
+      <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden max-w-[80px]">
         <div
           className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-[width] duration-500"
           style={{ width: `${Math.min(pct, 100)}%` }}
@@ -73,7 +73,7 @@ export function ModelComparison() {
           <svg className="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
-          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Arena Leaderboard</h3>
+          <h3 className="typo-subhead text-sm text-slate-700 dark:text-slate-300">Arena Leaderboard</h3>
           <span className="text-[10px] text-slate-500">from arena.ai</span>
         </div>
         <div className="flex items-center gap-2">
@@ -153,7 +153,7 @@ export function ModelComparison() {
                   <td className={`px-3 py-2 font-medium whitespace-nowrap ${COMPANY_COLORS[entry.company] || 'text-slate-400'}`}>
                     {entry.company}
                   </td>
-                  <td className="px-3 py-2 text-slate-300 font-mono whitespace-nowrap">
+                  <td className="px-3 py-2 text-slate-700 dark:text-slate-300 font-mono whitespace-nowrap">
                     {entry.model}
                   </td>
                   <td className="px-3 py-2 text-right">

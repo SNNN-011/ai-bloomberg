@@ -75,7 +75,7 @@ export function TrendingContent({ onPoll }) {
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-white/[0.06] shrink-0">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-slate-100 tracking-tight">GitHub Trending</h2>
+          <h2 className="typo-subhead text-sm text-slate-100">GitHub Trending</h2>
           <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${s.bg} ${s.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
             {s.label}

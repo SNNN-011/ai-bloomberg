@@ -108,7 +108,7 @@ export function HFTrendingModels() {
           <svg className="w-4 h-4 text-yellow-500" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
-          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">HuggingFace Models</h3>
+          <h3 className="typo-subhead text-sm text-slate-700 dark:text-slate-300">HuggingFace Models</h3>
           <span className="text-[10px] text-slate-500">Top 50</span>
         </div>
         <div className="flex items-center gap-2">
@@ -201,8 +201,8 @@ export function HFTrendingModels() {
                       rel="noopener noreferrer"
                       className="hover:text-cyan-400 transition-colors"
                     >
-                      <span className="text-slate-400 text-[10px]">{model.author}/</span>
-                      <span className="text-slate-200 font-medium">{model.model}</span>
+                      <span className="text-slate-500 dark:text-slate-400 text-[10px]">{model.author}/</span>
+                      <span className="text-slate-800 dark:text-slate-200 font-medium">{model.model}</span>
                     </a>
                   </td>
                   <td className="px-3 py-2">
@@ -210,9 +210,9 @@ export function HFTrendingModels() {
                       {model.pipeline === 'Other' ? '-' : model.pipeline.replace(/-/g, ' ')}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right font-mono text-slate-300">{formatNumber(model.downloads)}</td>
-                  <td className="px-3 py-2 text-right font-mono text-slate-300">{formatNumber(model.likes)}</td>
-                  <td className="px-3 py-2 text-slate-400 font-mono">{model.size}</td>
+                  <td className="px-3 py-2 text-right font-mono text-slate-600 dark:text-slate-300">{formatNumber(model.downloads)}</td>
+                  <td className="px-3 py-2 text-right font-mono text-slate-600 dark:text-slate-300">{formatNumber(model.likes)}</td>
+                  <td className="px-3 py-2 text-slate-500 dark:text-slate-400 font-mono">{model.size}</td>
                   <td className="px-3 py-2 text-slate-500 max-w-[100px] truncate">{model.license}</td>
                   <td className="px-3 py-2 text-right text-slate-500">{formatTimeAgo(model.lastModified)}</td>
                 </tr>

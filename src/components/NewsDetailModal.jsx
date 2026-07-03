@@ -1,16 +1,5 @@
 import { useEffect } from 'react';
-
-const CATEGORY_COLORS = {
-  Models: 'bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30',
-  Companies: 'bg-purple-500/20 text-purple-700 dark:text-purple-400 border-purple-500/30',
-  Research: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
-  Tools: 'bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/30',
-  Policy: 'bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30',
-  Web3: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 border-indigo-500/30',
-  'AI Agents': 'bg-teal-500/20 text-teal-700 dark:text-teal-400 border-teal-500/30',
-  DeFi: 'bg-orange-500/20 text-orange-700 dark:text-orange-400 border-orange-500/30',
-  General: 'bg-slate-500/20 text-slate-700 dark:text-slate-400 border-slate-500/30',
-};
+import { CATEGORY_COLORS } from '../utils/categoryColors';
 
 export function NewsDetailModal({ news, onClose, isBookmarked, toggleBookmark }) {
   useEffect(() => {
@@ -74,17 +63,17 @@ export function NewsDetailModal({ news, onClose, isBookmarked, toggleBookmark })
         </div>
 
         <div className="px-6 py-5">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-3 leading-tight">
+          <h2 className="typo-headline text-2xl text-slate-900 dark:text-slate-100 mb-3 leading-tight">
             {news.title}
           </h2>
-          <p className="text-sm text-slate-500 mb-5">via {news.source}</p>
+          <p className="typo-caption text-sm text-slate-500 mb-5">via {news.source}</p>
 
-          <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line mb-6">
+          <p className="typo-body text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line mb-6">
             {news.summary}
           </p>
 
           {(news.points !== undefined || news.comments !== undefined) && (
-            <div className="flex items-center gap-4 mb-6 text-xs text-slate-500">
+            <div className="flex items-center gap-4 mb-6 text-xs typo-caption text-slate-500">
               {news.points !== undefined && <span>▲ {news.points} points</span>}
               {news.comments !== undefined && <span>💬 {news.comments} comments</span>}
             </div>
