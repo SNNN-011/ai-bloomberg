@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { BookmarkButton } from './BookmarkButton';
 import { CATEGORY_COLORS } from './MainNews';
+import { SourceBadge, SentimentDot, estimateReadTime } from './SourceBadge';
 
 // Gradient backgrounds per category for the hero cards
 const HERO_GRADIENTS = {
@@ -13,54 +14,6 @@ const HERO_GRADIENTS = {
   Web3: 'from-violet-600/20 via-violet-500/10 to-transparent',
   'AI Agents': 'from-cyan-600/20 via-cyan-500/10 to-transparent',
 };
-
-// Source favicon domains for source badges
-const SOURCE_FAVICON = {
-  'Hacker News': 'https://news.ycombinator.com/favicon.ico',
-  'ArXiv': 'https://arxiv.org/favicon.ico',
-  'TechCrunch': 'https://techcrunch.com/favicon.ico',
-  'The Verge': 'https://theverge.com/favicon.ico',
-  'MIT Tech Review': 'https://technologyreview.com/favicon.ico',
-  'Ars Technica': 'https://arstechnica.com/favicon.ico',
-  'VentureBeat': 'https://venturebeat.com/favicon.ico',
-  'Google News': 'https://news.google.com/favicon.ico',
-  'Reddit': 'https://www.redditstatic.com/favicon.ico',
-  'GitHub': 'https://github.com/favicon.ico',
-  'HuggingFace': 'https://huggingface.co/favicon.ico',
-};
-
-function estimateReadTime(summary) {
-  if (!summary) return null;
-  const words = summary.split(/\s+/).length;
-  const minutes = Math.max(1, Math.ceil(words / 40)); // RSS summaries are shorter
-  return `${minutes} min read`;
-}
-
-function SourceBadge({ source }) {
-  const favicon = SOURCE_FAVICON[source];
-  return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/10 dark:bg-white/5 border border-white/10 dark:border-white/[0.06] text-[10px] font-medium text-slate-300">
-      {favicon && (
-        <img
-          src={favicon}
-          alt=""
-          className="w-3.5 h-3.5 rounded-sm"
-          onError={(e) => { e.target.style.display = 'none'; }}
-        />
-      )}
-      <span>{source}</span>
-    </span>
-  );
-}
-
-function SentimentDot({ sentiment }) {
-  if (!sentiment) return null;
-  const s = String(sentiment).toLowerCase();
-  const color = s === 'positive' ? 'bg-emerald-400' : s === 'negative' ? 'bg-red-400' : 'bg-amber-400';
-  return (
-    <span className={`inline-block w-2 h-2 rounded-full ${color}`} title={`${sentiment} sentiment`} />
-  );
-}
 
 export function HeroSection({ news, onOpen, isBookmarked, toggleBookmark }) {
   const heroItems = useMemo(() => {
@@ -149,22 +102,22 @@ function HeroCardLarge({ news, onOpen, isBookmarked, toggleBookmark }) {
             <span className={`typo-label text-[9px] px-2 py-0.5 rounded-full border ${colorClass}`}>
               {(news.category || 'General').toUpperCase()}
             </span>
-            <SourceBadge source={news.source} />
+            <SourceBadge source={news.source} size="lg" />
           </div>
           <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} size="lg" />
         </div>
 
         {/* Title */}
-        <h2 className="typo-headline text-lg sm:text-xl lg:text-2xl text-slate-900 dark:text-slate-50 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors mb-2.5 leading-tight">
+        <h2 className="typo-headline text-xl sm:text-2xl text-slate-900 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors mb-2 leading-tight">
           {news.title}
         </h2>
 
         {/* Summary */}
-        <p className="typo-body text-[12px] sm:text-[13px] text-slate-600 dark:text-slate-400 mb-auto line-clamp-3 leading-relaxed">
+        <p className="typo-body text-[13px] text-slate-600 dark:text-slate-400 mb-auto line-clamp-3">
           {news.summary}
         </p>
 
-        {/* Bottom row: metadata */}
+        {/* Bottom row */}
         <div className="flex items-center gap-3 mt-4 pt-3 border-t border-slate-200/40 dark:border-white/[0.04]">
           <SentimentDot sentiment={news.sentiment} />
           <span className="typo-caption text-[10px] text-slate-500">{news.time}</span>
@@ -176,7 +129,7 @@ function HeroCardLarge({ news, onOpen, isBookmarked, toggleBookmark }) {
               {readTime}
             </span>
           )}
-          <span className="ml-auto text-[11px] text-cyan-600 dark:text-cyan-400 font-medium group-hover:translate-x-0.5 transition-transform">
+          <span className="ml-auto text-[11px] text-cyan-600 dark:text-cyan-400 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
             Read more →
           </span>
         </div>
