@@ -84,8 +84,8 @@ function BenchmarkBar({ score, maxScore, color, name }) {
       <span className="text-[10px] text-slate-600 dark:text-slate-400 w-28 truncate text-right" title={name}>{name}</span>
       <div className="flex-1 h-4 bg-slate-100 dark:bg-slate-800 rounded-sm overflow-hidden relative">
         <div
-          className="h-full rounded-sm transition-all duration-700 ease-out"
-          style={{ width: `${pct}%`, backgroundColor: color }}
+          className="h-full rounded-sm bench-bar"
+          style={{ width: '100%', transform: `scaleX(${pct / 100})`, backgroundColor: color }}
         />
       </div>
       <span className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 w-8 text-right">{score}</span>
@@ -167,7 +167,7 @@ export function BenchmarkTracker() {
           <button
             key={b.key}
             onClick={() => setSelected(i)}
-            className={`px-3 py-1 text-[11px] font-medium rounded whitespace-nowrap transition-all ${
+            className={`px-3 py-1 text-[11px] font-medium rounded whitespace-nowrap transition-colors ${
               selected === i
                 ? 'bg-purple-600 text-white'
                 : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'

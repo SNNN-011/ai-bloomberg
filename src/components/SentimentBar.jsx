@@ -35,13 +35,13 @@ export function SentimentBar({ sentiment }) {
       {/* Sentiment bar */}
       <div className="h-2.5 rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800 mb-3">
         {posPct > 0 && (
-          <div className="bg-emerald-500 transition-all duration-500" style={{ width: `${posPct}%` }} />
+          <div className="bg-emerald-500 transition-[width] duration-500" style={{ width: `${posPct}%` }} />
         )}
         {neuPct > 0 && (
-          <div className="bg-slate-400 dark:bg-slate-600 transition-all duration-500" style={{ width: `${neuPct}%` }} />
+          <div className="bg-slate-400 dark:bg-slate-600 transition-[width] duration-500" style={{ width: `${neuPct}%` }} />
         )}
         {negPct > 0 && (
-          <div className="bg-red-500 transition-all duration-500" style={{ width: `${negPct}%` }} />
+          <div className="bg-red-500 transition-[width] duration-500" style={{ width: `${negPct}%` }} />
         )}
       </div>
 

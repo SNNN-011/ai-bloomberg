@@ -20,7 +20,7 @@ export function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) 
   return (
     <article
       onClick={() => onOpen(news)}
-      className={`bg-white dark:bg-slate-900/50 border rounded-lg p-3 sm:p-4 mb-3 hover:border-cyan-500/40 transition-all cursor-pointer group ${
+      className={`news-card bg-white dark:bg-slate-900/50 border rounded-lg p-3 sm:p-4 mb-3 hover:border-cyan-500/40 transition-colors cursor-pointer group ${
         flash ? 'border-cyan-400 dark:border-cyan-400 animate-flash-news' : 'border-slate-200 dark:border-slate-800'
       }`}
     >

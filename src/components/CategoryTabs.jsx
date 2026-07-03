@@ -9,7 +9,7 @@ export function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount 
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-medium rounded-md whitespace-nowrap transition-all ${
+              className={`px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
                 activeCategory === cat
                   ? 'bg-cyan-600 text-white'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'

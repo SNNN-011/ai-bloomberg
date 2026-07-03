@@ -66,7 +66,7 @@ html.dark body {
   background: rgba(34, 211, 238, 0.4);
 }
 
-/* ── Animations ───────────────────────────────────────────────────────────── */
+/* ── Animations (GPU-optimized) ───────────────────────────────────────────── */
 @keyframes ticker {
   0% { transform: translateX(0); }
   100% { transform: translateX(-33.333%); }
@@ -75,6 +75,7 @@ html.dark body {
 .animate-ticker {
   animation: ticker 40s linear infinite;
   width: max-content;
+  will-change: transform;
 }
 
 /* Pause ticker on hover */
@@ -89,74 +90,60 @@ html.dark body {
 
 .animate-fadeIn {
   animation: fadeIn 0.15s ease-out;
+  will-change: opacity;
 }
 
+/* Flash uses opacity overlay — avoids background-color paint triggers */
 @keyframes flash {
-  0% {
-    background-color: rgba(34, 211, 238, 0.25);
-    transform: translateX(0);
-  }
-  20% {
-    background-color: rgba(34, 211, 238, 0.18);
-    transform: translateX(-2px);
-  }
-  100% {
-    background-color: rgba(34, 211, 238, 0);
-    transform: translateX(0);
-  }
+  0% { opacity: 1; transform: translateX(0); }
+  20% { opacity: 0.7; transform: translateX(-2px); }
+  100% { opacity: 0; transform: translateX(0); }
 }
 
 .animate-flash {
   animation: flash 1.2s ease-out;
+  will-change: opacity, transform;
 }
 
+/* FlashNews uses opacity only — compositable, no paint */
 @keyframes flashNews {
-  0% {
-    background-color: rgba(34, 211, 238, 0.3);
-    border-color: rgba(34, 211, 238, 0.8);
-  }
-  50% {
-    background-color: rgba(34, 211, 238, 0.15);
-    border-color: rgba(34, 211, 238, 0.5);
-  }
-  100% {
-    background-color: transparent;
-    border-color: transparent;
-  }
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 0; }
 }
 
 .animate-flash-news {
   animation: flashNews 1.5s ease-out;
+  will-change: opacity;
 }
 
 @keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-slideUp {
   animation: slideUp 0.3s ease-out;
+  will-change: opacity, transform;
 }
 
 @keyframes pulse-ring {
-  0% {
-    transform: scale(0.8);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2);
-    opacity: 0;
-  }
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
 }
 
 .animate-pulse-ring {
   animation: pulse-ring 1.5s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+/* GPU-promoted transforms for animated elements */
+.animate-spin {
+  will-change: transform;
+}
+
+.animate-pulse {
+  will-change: opacity;
 }
 
 /* ── Mobile responsive tweaks ─────────────────────────────────────────────── */
@@ -172,6 +159,35 @@ html.dark body {
 @media (hover: none) {
   .animate-ticker {
     animation-duration: 45s;
+  }
+}
+
+/* ── Layout containment for repeated elements ────────────────────────────── */
+.news-card {
+  contain: content;
+}
+
+.sidebar-widget {
+  contain: layout style;
+}
+
+/* ── Respect reduced-motion preferences ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker,
+  .animate-fadeIn,
+  .animate-flash,
+  .animate-flash-news,
+  .animate-slideUp,
+  .animate-pulse-ring,
+  .animate-spin,
+  .animate-pulse {
+    animation: none;
+  }
+  .bench-bar {
+    transition: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -192,7 +208,9 @@ table {
   background-color: rgba(34, 211, 238, 0.05);
 }
 
-/* ── Benchmark bar animation ──────────────────────────────────────────────── */
+/* ── Benchmark bar animation (GPU-composited via scaleX) ─────────────────── */
 .bench-bar {
-  transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-origin: left;
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
 }

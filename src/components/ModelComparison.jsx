@@ -45,7 +45,7 @@ function ScoreBar({ score, maxScore }) {
       <span className="font-mono text-[11px] text-slate-300 w-20 text-right">{score}</span>
       <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden max-w-[80px]">
         <div
-          className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-500"
+          className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-[width] duration-500"
           style={{ width: `${Math.min(pct, 100)}%` }}
         />
       </div>
