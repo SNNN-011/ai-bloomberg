@@ -6,11 +6,6 @@ import { CATEGORY_COLORS } from '../utils/categoryColors';
 export { CATEGORY_COLORS };
 
 export const MainNews = memo(function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
-  if (!news) return null;
-
-  const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
-  const readTime = estimateReadTime(news.summary);
-
   const handleClick = useCallback(() => onOpen(news), [onOpen, news]);
   const handleKeyDown = useCallback((e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -18,6 +13,11 @@ export const MainNews = memo(function MainNews({ news, onOpen, isBookmarked, tog
       onOpen(news);
     }
   }, [onOpen, news]);
+
+  if (!news) return null;
+
+  const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
+  const readTime = estimateReadTime(news.summary);
 
   return (
     <article

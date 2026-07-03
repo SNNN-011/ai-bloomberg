@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { fetchWithRetry } from '../utils/fetch';
+import { fetchWithTimeout, fetchWithRetry } from '../utils/fetch';
+import { stripHtml, hashId } from '../utils/text';
+import { formatRelativeTime } from '../utils/date';
 
 // RSS sources that often cover API keys, free tiers, developer tools
 const API_NEWS_FEEDS = [
@@ -8,29 +10,6 @@ const API_NEWS_FEEDS = [
   { name: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/technology-lab' },
   { name: 'MIT Tech Review', url: 'https://www.technologyreview.com/feed/' },
 ];
-
-function stripHtml(html) {
-  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function hashId(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-  }
-  return Math.abs(h).toString(36);
-}
-
-function formatRelativeTime(date) {
-  const diff = Date.now() - date.getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
-}
 
 // Check if article is about free API keys, tiers, credits, or developer access
 function isFreeAPIRelevant(title, summary) {
@@ -67,23 +46,30 @@ async function fetchFreeAPIPosts() {
   const shuffled = [...API_NEWS_FEEDS].sort(() => Math.random() - 0.5);
   const picks = shuffled.slice(0, 2);
   const rssPromises = picks.map(async (feed) => {
-    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-    const data = await fetchWithRetry(apiUrl);
-    if (data.status !== 'ok') return [];
-    return (data.items || [])
-      .filter(item => {
-        const title = (item.title || '').replace(/\s+/g, ' ').trim();
-        const descRaw = stripHtml(item.description || item.content || '');
-        return isFreeAPIRelevant(title, descRaw);
-      })
-      .slice(0, 10)
-      .map(item => {
-        const title = (item.title || '').replace(/\s+/g, ' ').trim();
-        const link = item.link || '';
-        const descRaw = item.description || item.content || '';
-        const summary = stripHtml(descRaw).slice(0, 280);
-        const date = item.pubDate ? new Date(item.pubDate) : new Date();
-        return {
+    try {
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
+      const res = await fetchWithTimeout(proxyUrl);
+      const xmlText = await res.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'application/xml');
+      const items = doc.querySelectorAll('item');
+      return Array.from(items)
+        .map(item => {
+          const getText = (tag) => {
+            const el = item.getElementsByTagName(tag)[0];
+            return el ? el.textContent.trim() : '';
+          };
+          const title = getText('title').replace(/\s+/g, ' ').trim();
+          const link = getText('link');
+          const descRaw = getText('description') || getText('content:encoded');
+          const summary = stripHtml(descRaw).slice(0, 280);
+          const pubDate = getText('pubDate');
+          const date = pubDate ? new Date(pubDate) : new Date();
+          return { title, link, summary, date };
+        })
+        .filter(({ title, summary }) => title && isFreeAPIRelevant(title, summary))
+        .slice(0, 10)
+        .map(({ title, link, summary, date }) => ({
           id: hashId(link || title),
           title: title.slice(0, 200),
           summary: summary || title,
@@ -91,9 +77,11 @@ async function fetchFreeAPIPosts() {
           url: link,
           publishedAt: date.toISOString(),
           time: formatRelativeTime(date),
-        };
-      })
-      .filter(n => n.title && n.url);
+        }))
+        .filter(n => n.title && n.url);
+    } catch {
+      return [];
+    }
   });
 
   const [hnResult, ...rssResults] = await Promise.allSettled([hnPromise, ...rssPromises]);
