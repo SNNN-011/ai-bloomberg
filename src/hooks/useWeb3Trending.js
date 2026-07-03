@@ -65,45 +65,52 @@ export function useWeb3Trending() {
   const [lastFetch, setLastFetch] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const mountedRef = useRef(true);
+  const tokensLenRef = useRef(0);
 
   const doRefresh = useCallback(async (force = false) => {
     setIsRefreshing(true);
 
-    if (!force) {
-      const cached = readCache(CACHE_KEY, CACHE_TTL);
-      if (cached) {
-        if (cached.tokens) setTokens(cached.tokens);
-        if (cached.protocols) setProtocols(cached.protocols);
-        setStatus('live');
-        setLastFetch(cached.ts || Date.now());
+    try {
+      if (!force) {
+        const cached = readCache(CACHE_KEY, CACHE_TTL);
+        if (cached) {
+          if (cached.tokens) setTokens(cached.tokens);
+          if (cached.protocols) setProtocols(cached.protocols);
+          setStatus('live');
+          setLastFetch(cached.ts || Date.now());
+        }
       }
+
+      const [tokenResult, protocolResult] = await Promise.allSettled([
+        fetchTrendingTokens(),
+        fetchTrendingProtocols(),
+      ]);
+
+      if (!mountedRef.current) return;
+
+      const newTokens = tokenResult.status === 'fulfilled' ? tokenResult.value : [];
+      const newProtocols = protocolResult.status === 'fulfilled' ? protocolResult.value : [];
+
+      if (tokenResult.status === 'rejected') {
+        console.warn('[web3-trending] tokens fetch failed:', tokenResult.reason?.message);
+      }
+      if (protocolResult.status === 'rejected') {
+        console.warn('[web3-trending] protocols fetch failed:', protocolResult.reason?.message);
+      }
+
+      const hasData = newTokens.length > 0 || newProtocols.length > 0;
+      tokensLenRef.current = newTokens.length;
+      setTokens(newTokens);
+      setProtocols(newProtocols);
+      setStatus(hasData ? 'live' : 'stale');
+      setLastFetch(Date.now());
+      writeCache(CACHE_KEY, { tokens: newTokens, protocols: newProtocols });
+    } catch (e) {
+      console.warn('[web3-trending] refresh error:', e.message);
+      setStatus(tokensLenRef.current > 0 ? 'stale' : 'idle');
+    } finally {
+      setTimeout(() => { if (mountedRef.current) setIsRefreshing(false); }, 500);
     }
-
-    const [tokenResult, protocolResult] = await Promise.allSettled([
-      fetchTrendingTokens(),
-      fetchTrendingProtocols(),
-    ]);
-
-    if (!mountedRef.current) return;
-
-    const newTokens = tokenResult.status === 'fulfilled' ? tokenResult.value : [];
-    const newProtocols = protocolResult.status === 'fulfilled' ? protocolResult.value : [];
-
-    if (tokenResult.status === 'rejected') {
-      console.warn('[web3-trending] tokens fetch failed:', tokenResult.reason?.message);
-    }
-    if (protocolResult.status === 'rejected') {
-      console.warn('[web3-trending] protocols fetch failed:', protocolResult.reason?.message);
-    }
-
-    const hasData = newTokens.length > 0 || newProtocols.length > 0;
-    setTokens(newTokens);
-    setProtocols(newProtocols);
-    setStatus(hasData ? 'live' : 'stale');
-    setLastFetch(Date.now());
-    writeCache(CACHE_KEY, { tokens: newTokens, protocols: newProtocols });
-
-    setTimeout(() => { if (mountedRef.current) setIsRefreshing(false); }, 500);
   }, []);
 
   useEffect(() => {

@@ -199,54 +199,59 @@ export function useMarketData(newsItems = []) {
   const doRefresh = useCallback(async (force = false) => {
     setIsRefreshing(true);
 
-    if (!force) {
-      const cached = readCache(CACHE_KEY, CACHE_TTL);
-      if (cached) {
-        setCrypto(cached.crypto || []);
-        setStatus('live');
-        setLastFetch(cached.ts);
+    try {
+      if (!force) {
+        const cached = readCache(CACHE_KEY, CACHE_TTL);
+        if (cached) {
+          setCrypto(cached.crypto || []);
+          setStatus('live');
+          setLastFetch(cached.ts);
+        }
+        const defiCached = readCache(DEFI_CACHE_KEY, DEFI_CACHE_TTL);
+        if (defiCached) setDefiTvl(defiCached);
+        const gasCached = readCache(GAS_CACHE_KEY, GAS_CACHE_TTL);
+        if (gasCached) setGasPrices(gasCached);
       }
-      const defiCached = readCache(DEFI_CACHE_KEY, DEFI_CACHE_TTL);
-      if (defiCached) setDefiTvl(defiCached);
-      const gasCached = readCache(GAS_CACHE_KEY, GAS_CACHE_TTL);
-      if (gasCached) setGasPrices(gasCached);
-    }
 
-    // Fetch all three in parallel
-    const [cryptoResult, defiResult, gasResult] = await Promise.allSettled([
-      fetchCrypto(),
-      fetchDeFiTVL(),
-      fetchGasPrice(),
-    ]);
+      // Fetch all three in parallel
+      const [cryptoResult, defiResult, gasResult] = await Promise.allSettled([
+        fetchCrypto(),
+        fetchDeFiTVL(),
+        fetchGasPrice(),
+      ]);
 
-    if (!mountedRef.current) return;
+      if (!mountedRef.current) return;
 
-    if (cryptoResult.status === 'fulfilled') {
-      setCrypto(cryptoResult.value);
-      cryptoLenRef.current = cryptoResult.value.length;
-      setStatus('live');
-      setLastFetch(Date.now());
-      writeCache(CACHE_KEY, { crypto: cryptoResult.value });
-    } else {
-      console.warn('[market] crypto fetch failed:', cryptoResult.reason?.message);
+      if (cryptoResult.status === 'fulfilled') {
+        setCrypto(cryptoResult.value);
+        cryptoLenRef.current = cryptoResult.value.length;
+        setStatus('live');
+        setLastFetch(Date.now());
+        writeCache(CACHE_KEY, { crypto: cryptoResult.value });
+      } else {
+        console.warn('[market] crypto fetch failed:', cryptoResult.reason?.message);
+        if (cryptoLenRef.current === 0) setStatus('stale');
+      }
+
+      if (defiResult.status === 'fulfilled' && defiResult.value) {
+        setDefiTvl(defiResult.value);
+        writeCache(DEFI_CACHE_KEY, defiResult.value);
+      } else {
+        console.warn('[market] DeFi TVL fetch failed:', defiResult.reason?.message);
+      }
+
+      if (gasResult.status === 'fulfilled' && gasResult.value) {
+        setGasPrices(gasResult.value);
+        writeCache(GAS_CACHE_KEY, gasResult.value);
+      } else {
+        console.warn('[market] gas fetch failed:', gasResult.reason?.message);
+      }
+    } catch (e) {
+      console.warn('[market] refresh error:', e.message);
       if (cryptoLenRef.current === 0) setStatus('stale');
+    } finally {
+      setTimeout(() => { if (mountedRef.current) setIsRefreshing(false); }, 500);
     }
-
-    if (defiResult.status === 'fulfilled' && defiResult.value) {
-      setDefiTvl(defiResult.value);
-      writeCache(DEFI_CACHE_KEY, defiResult.value);
-    } else {
-      console.warn('[market] DeFi TVL fetch failed:', defiResult.reason?.message);
-    }
-
-    if (gasResult.status === 'fulfilled' && gasResult.value) {
-      setGasPrices(gasResult.value);
-      writeCache(GAS_CACHE_KEY, gasResult.value);
-    } else {
-      console.warn('[market] gas fetch failed:', gasResult.reason?.message);
-    }
-
-    setTimeout(() => { if (mountedRef.current) setIsRefreshing(false); }, 500);
   }, []);
 
   useEffect(() => {
