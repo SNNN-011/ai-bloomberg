@@ -179,7 +179,7 @@ export function TrendingContent({ onPoll }) {
 
 export function TrendingTerminal({ onPoll }) {
   return (
-    <aside className="hidden xl:flex flex-col w-[320px] fixed top-0 right-0 h-screen z-40 glass-panel border-l border-white/[0.06] bg-slate-950/80 dark:bg-slate-950/70 font-mono text-[12px] leading-relaxed glass-highlight">
+    <aside style={{position:'fixed',top:0,right:0,width:320,height:'100vh',zIndex:50}} className="hidden xl:flex flex-col border-l border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 font-mono text-[12px] leading-relaxed">
       <TrendingContent onPoll={onPoll} />
     </aside>
   );

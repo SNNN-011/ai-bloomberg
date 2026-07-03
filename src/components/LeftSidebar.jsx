@@ -391,7 +391,7 @@ export function LeftSidebarContent({ newsItems, alerts }) {
 // ── Main Left Sidebar (desktop) ──────────────────────────────────────────
 export function LeftSidebar({ newsItems, alerts }) {
   return (
-    <aside className="hidden lg:flex flex-col w-[260px] fixed top-0 left-0 h-screen z-40 glass-panel border-r border-white/[0.06] bg-slate-950/80 dark:bg-slate-950/70 font-mono text-[12px] leading-relaxed glass-highlight">
+    <aside style={{position:'fixed',top:0,left:0,width:260,height:'100vh',zIndex:50}} className="hidden lg:flex flex-col border-r border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 font-mono text-[12px] leading-relaxed">
       <LeftSidebarContent newsItems={newsItems} alerts={alerts} />
     </aside>
   );
