@@ -232,8 +232,11 @@ function App() {
         </div>
 
         <footer className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-slate-200/60 dark:border-white/[0.06] text-center pb-8">
-          <p className="text-[10px] sm:text-xs text-slate-500">
+          <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-600">
             Last updated: {lastUpdated.toLocaleTimeString()} EST • Live from Google News, Hacker News, Reddit, X.com, ArXiv
+          </p>
+          <p className="text-[9px] text-slate-400 dark:text-slate-700 mt-1">
+            AI BLOOMBERG — Real-time AI & Web3 Intelligence
           </p>
         </footer>
       </main>

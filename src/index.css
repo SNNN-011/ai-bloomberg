@@ -11,12 +11,14 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   background: #f8fafc;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.02) 0%, transparent 50%);
   color: #0f172a;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 html.dark body {
   background: #020617;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.03) 0%, transparent 50%);
   color: #f1f5f9;
 }
 
