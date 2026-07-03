@@ -53,6 +53,7 @@ function App() {
   // Mobile drawer state
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [trendingOpen, setTrendingOpen] = useState(false);
+  const [filters, setFilters] = useState({ sources: null, timeRange: 'all', sort: 'newest', categoryFilter: 'all' });
 
   const alerts = useAlerts(news);
   const { items: tickerItems, status: tickerStatus, lastUpdate: tickerLastUpdate } = useTickerData(news);
@@ -83,6 +84,37 @@ function App() {
     displayedNews = news.filter((n) => n.category === activeCategory);
   }
 
+  // Apply search filters (category, source, time range)
+  if (filters.categoryFilter && filters.categoryFilter !== 'all' && activeCategory === 'All') {
+    displayedNews = displayedNews.filter(n => n.category === filters.categoryFilter);
+  }
+  if (filters.sources && filters.sources.length > 0 && activeCategory !== 'Bookmarks') {
+    const sourceSet = new Set(filters.sources);
+    displayedNews = displayedNews.filter(n => n.source && sourceSet.has(n.source));
+  }
+  if (filters.timeRange && filters.timeRange !== 'all' && activeCategory !== 'Bookmarks') {
+    const now = Date.now();
+    const ms = filters.timeRange === '24h' ? 86400000 : filters.timeRange === '7d' ? 604800000 : 2592000000;
+    displayedNews = displayedNews.filter(n => {
+      const d = new Date(n.publishedAt).getTime();
+      return d > 0 && (now - d) < ms;
+    });
+  }
+
+  // Apply sort
+  if (filters.sort === 'oldest') {
+    displayedNews = [...displayedNews].sort((a, b) => new Date(a.publishedAt) - new Date(b.publishedAt));
+  } else if (filters.sort === 'relevance') {
+    // Relevance: prioritize HN points + comments, then recency
+    displayedNews = [...displayedNews].sort((a, b) => {
+      const scoreA = (a.points || 0) + (a.comments || 0) * 2;
+      const scoreB = (b.points || 0) + (b.comments || 0) * 2;
+      if (scoreA !== scoreB) return scoreB - scoreA;
+      return new Date(b.publishedAt) - new Date(a.publishedAt);
+    });
+  }
+  // 'newest' is the default sort (no re-sort needed)
+
   const mainNews = displayedNews[0];
   const restNews = displayedNews.slice(1);
 
@@ -101,7 +133,7 @@ function App() {
       <ErrorBoundary name="Ticker">
         <Ticker items={tickerItems} status={tickerStatus} lastUpdate={tickerLastUpdate} />
       </ErrorBoundary>
-      <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} loading={loading} />
+      <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} loading={loading} filters={filters} onFiltersChange={setFilters} />
       <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} bookmarkCount={bookmarks.length} />
 
       <main className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3 ambient-glow">
