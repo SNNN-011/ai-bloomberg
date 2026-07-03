@@ -1,17 +1,17 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 const CACHE_KEY = 'ai-bloomberg-market';
-const CACHE_TTL = 5 * 60 * 1000;
+const CACHE_TTL = 10 * 60 * 1000; // 10 min (was 5)
 
 const CRYPTO_IDS = [
-  { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin' },
-  { id: 'ethereum', symbol: 'ETH', name: 'Ethereum' },
-  { id: 'solana', symbol: 'SOL', name: 'Solana' },
-  { id: 'binancecoin', symbol: 'BNB', name: 'BNB' },
-  { id: 'ripple', symbol: 'XRP', name: 'XRP' },
-  { id: 'cardano', symbol: 'ADA', name: 'Cardano' },
-  { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin' },
-  { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche' },
+  { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', coincap: 'bitcoin' },
+  { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', coincap: 'ethereum' },
+  { id: 'solana', symbol: 'SOL', name: 'Solana', coincap: 'solana' },
+  { id: 'binancecoin', symbol: 'BNB', name: 'BNB', coincap: 'binance-coin' },
+  { id: 'ripple', symbol: 'XRP', name: 'XRP', coincap: 'xrp' },
+  { id: 'cardano', symbol: 'ADA', name: 'Cardano', coincap: 'cardano' },
+  { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', coincap: 'dogecoin' },
+  { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', coincap: 'avalanche' },
 ];
 
 const STOCK_COMPANIES = [
@@ -39,16 +39,76 @@ function writeCache(data) {
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch {}
 }
 
-async function fetchCrypto() {
+// Exponential backoff retry wrapper
+async function fetchWithRetry(url, opts = {}, maxRetries = 2) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, { ...opts, signal: AbortSignal.timeout(10000) });
+      if (res.status === 429) {
+        // Rate limited — wait with exponential backoff
+        const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
+        if (attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, wait));
+          continue;
+        }
+        throw new Error(`Rate limited (429) after ${maxRetries + 1} attempts`);
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      if (attempt === maxRetries) throw e;
+      const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
+      await new Promise(r => setTimeout(r, wait));
+    }
+  }
+}
+
+// Primary: CoinGecko
+async function fetchFromCoinGecko() {
   const ids = CRYPTO_IDS.map(c => c.id).join(',');
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error(`coingecko ${res.status}`);
-  const data = await res.json();
+  const data = await fetchWithRetry(url);
   return CRYPTO_IDS.map(c => {
     const d = data[c.id] || {};
     return { ...c, price: d.usd || 0, change24h: d.usd_24h_change || 0, volume: d.usd_24h_vol || 0, marketCap: d.usd_market_cap || 0, type: 'crypto' };
   }).filter(c => c.price > 0);
+}
+
+// Fallback: CoinCap API (free, no key needed)
+async function fetchFromCoinCap() {
+  const url = 'https://api.coincap.io/v2/assets?limit=20';
+  const data = await fetchWithRetry(url);
+  const items = data?.data || [];
+  const coincapMap = {};
+  for (const item of items) {
+    coincapMap[item.id] = item;
+  }
+  return CRYPTO_IDS.map(c => {
+    const d = coincapMap[c.coincap] || {};
+    return {
+      ...c,
+      price: parseFloat(d.priceUsd) || 0,
+      change24h: parseFloat(d.changePercent24Hr) || 0,
+      volume: parseFloat(d.volumeUsd24Hr) || 0,
+      marketCap: parseFloat(d.marketCapUsd) || 0,
+      type: 'crypto',
+    };
+  }).filter(c => c.price > 0);
+}
+
+// Try CoinGecko → fallback to CoinCap
+async function fetchCrypto() {
+  try {
+    return await fetchFromCoinGecko();
+  } catch (e) {
+    console.warn('[market] CoinGecko failed, trying CoinCap:', e.message);
+    try {
+      return await fetchFromCoinCap();
+    } catch (e2) {
+      console.warn('[market] CoinCap also failed:', e2.message);
+      throw new Error(`Both crypto APIs failed: ${e.message} / ${e2.message}`);
+    }
+  }
 }
 
 function deriveStockScores(newsItems) {
