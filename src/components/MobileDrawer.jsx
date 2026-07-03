@@ -22,7 +22,7 @@ export function MobileDrawer({ open, onClose, side = 'left', children }) {
   }, [open, onClose]);
 
   return (
-    <div className={`fixed inset-0 z-50 lg:hidden ${open ? '' : 'pointer-events-none'}`}>
+    <div className={`fixed inset-0 z-50 lg:hidden ${open ? '' : 'pointer-events-none'}`} role="dialog" aria-modal="true" aria-label={side === 'left' ? 'Navigation' : 'Trending'}>
       {/* Backdrop */}
       <div
         className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${

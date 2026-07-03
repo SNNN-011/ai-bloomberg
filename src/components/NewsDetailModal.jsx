@@ -24,6 +24,9 @@ export function NewsDetailModal({ news, onClose, isBookmarked, toggleBookmark })
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fadeIn"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="news-modal-title"
     >
       <div
         className="glass-card bg-white/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl glass-highlight"
@@ -63,7 +66,7 @@ export function NewsDetailModal({ news, onClose, isBookmarked, toggleBookmark })
         </div>
 
         <div className="px-6 py-5">
-          <h2 className="typo-headline text-2xl text-slate-900 dark:text-slate-100 mb-3 leading-tight">
+          <h2 id="news-modal-title" className="typo-headline text-2xl text-slate-900 dark:text-slate-100 mb-3 leading-tight">
             {news.title}
           </h2>
           <p className="typo-caption text-sm text-slate-500 mb-5">via {news.source}</p>
