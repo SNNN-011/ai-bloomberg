@@ -4,8 +4,6 @@ import { SourceBadge, SentimentDot } from './SourceBadge';
 import { estimateReadTime } from '../utils/cardUtils';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 
-export { CATEGORY_COLORS };
-
 export const MainNews = memo(function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
   const handleClick = useCallback(() => onOpen(news), [onOpen, news]);
   const handleKeyDown = useCallback((e) => {

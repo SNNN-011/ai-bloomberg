@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { BookmarkButton } from './BookmarkButton';
-import { CATEGORY_COLORS } from './MainNews';
+import { CATEGORY_COLORS } from '../utils/categoryColors';
 import { SourceBadge, SentimentDot } from './SourceBadge';
 import { estimateReadTime } from '../utils/cardUtils';
 
