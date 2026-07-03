@@ -2,6 +2,8 @@
 // Primary: r.jina.ai proxy of github.com/trending (returns rendered markdown, no key needed).
 // Fallback: GitHub Search API for repos created in the last week, sorted by stars.
 
+import { fetchWithTimeout } from './fetch';
+
 const JINA_URL = 'https://r.jina.ai/https://github.com/trending';
 const GITHUB_SEARCH_URL = 'https://api.github.com/search/repositories';
 
@@ -94,10 +96,7 @@ function parseJinaMarkdown(md) {
 }
 
 async function fetchViaJina() {
-  const res = await fetch(JINA_URL, {
-    headers: { Accept: 'text/plain' },
-  });
-  if (!res.ok) throw new Error(`jina ${res.status}`);
+  const res = await fetchWithTimeout(JINA_URL, { headers: { Accept: 'text/plain' } }, 15000);
   const md = await res.text();
   const repos = parseJinaMarkdown(md);
   if (repos.length === 0) throw new Error('jina parsed 0 repos');
@@ -109,10 +108,7 @@ async function fetchViaSearchApi() {
     .toISOString()
     .slice(0, 10);
   const url = `${GITHUB_SEARCH_URL}?q=${encodeURIComponent(`created:>${since}`)}&sort=stars&order=desc&per_page=25`;
-  const res = await fetch(url, {
-    headers: { Accept: 'application/vnd.github+json' },
-  });
-  if (!res.ok) throw new Error(`search ${res.status}`);
+  const res = await fetchWithTimeout(url, { headers: { Accept: 'application/vnd.github+json' } }, 15000);
   const data = await res.json();
   return (data.items || []).map((it) => ({
     id: it.full_name.toLowerCase(),

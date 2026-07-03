@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { fetchWithRetry } from '../utils/fetch';
 
 const HF_API = 'https://huggingface.co/api/models';
 const SORT_OPTIONS = [
@@ -57,12 +58,7 @@ export function HFTrendingModels() {
     setError(null);
     try {
       const url = `${HF_API}?sort=${sortBy}&limit=50`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-      if (!res.ok) {
-        const errBody = await res.text().catch(() => '');
-        throw new Error(`HF API ${res.status}: ${errBody.slice(0, 100)}`);
-      }
-      const data = await res.json();
+      const data = await fetchWithRetry(url);
 
       const parsed = data.map(m => ({
         id: m.id || m.modelId || '',

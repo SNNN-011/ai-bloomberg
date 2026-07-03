@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { fetchWithTimeout } from '../utils/fetch';
 
 const ARENA_PAGES = {
   Agent: 'https://arena.ai/leaderboard/agent',
@@ -69,8 +70,7 @@ async function fetchCategory(category) {
   if (!url) return [];
 
   const proxyUrl = `https://r.jina.ai/${url}`;
-  const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(25000) });
-  if (!res.ok) throw new Error(`Arena ${category} HTTP ${res.status}`);
+  const res = await fetchWithTimeout(proxyUrl, {}, 25000);
   const text = await res.text();
 
   const entries = parseArenaTable(text);

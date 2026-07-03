@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { readCache, writeCache } from '../utils/cache';
+import { fetchWithRetry } from '../utils/fetch';
 
 const API_URL = 'https://datasets-server.huggingface.co/rows?dataset=open-llm-leaderboard%2Fcontents&config=default&split=train&offset=0&length=500';
 const CACHE_KEY = 'ai-bloomberg-benchmarks-cache';
@@ -124,9 +125,7 @@ export function BenchmarkTracker() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(API_URL, { signal: AbortSignal.timeout(20000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const raw = await res.json();
+      const raw = await fetchWithRetry(API_URL, {}, 1);
       // Datasets server returns { rows: [{ row: {...} }, ...] }
       const entries = Array.isArray(raw) ? raw : (raw.rows || []).map(r => r.row);
       const processed = processLeaderboard(entries);

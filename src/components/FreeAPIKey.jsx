@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { fetchWithRetry } from '../utils/fetch';
 
 const FREE_API_QUERIES = [
   'free API key',
@@ -57,9 +58,7 @@ async function fetchFreeAPIPosts() {
   // Source A: Hacker News Algolia — search for free API key posts
   const hnPromise = (async () => {
     const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent('free API key')}&tags=story&hitsPerPage=15`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-    if (!res.ok) throw new Error(`HN HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchWithRetry(url);
     return (data.hits || []).map(hit => {
       const title = hit.title || hit.story_title || '';
       const link = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
@@ -82,9 +81,7 @@ async function fetchFreeAPIPosts() {
   const picks = shuffled.slice(0, 2);
   const rssPromises = picks.map(async (feed) => {
     const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-    const res = await fetch(apiUrl, { signal: AbortSignal.timeout(10000) });
-    if (!res.ok) throw new Error(`${feed.name} HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchWithRetry(apiUrl);
     if (data.status !== 'ok') return [];
     return (data.items || [])
       .filter(item => {

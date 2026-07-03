@@ -4,6 +4,7 @@
 import { readCache, writeCache } from './cache';
 import { formatRelativeTime } from './date';
 import { stripHtml, hashId } from './text';
+import { fetchWithTimeout, fetchWithRetry } from './fetch';
 
 const CACHE_KEY = 'ai-bloomberg-news-cache';
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes (was 10)
@@ -89,8 +90,7 @@ async function fetchGoogleNews(query) {
   const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query + ' when:5d')}&hl=en-US&gl=US&ceid=US:en`;
   // Use allorigins CORS proxy to fetch raw XML, parse natively (no rss2json dependency)
   const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
-  const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`Google News HTTP ${res.status}`);
+  const res = await fetchWithTimeout(proxyUrl, {}, 15000);
   const xmlText = await res.text();
   if (!xmlText.includes('<item')) throw new Error('Google News: invalid RSS response');
   return parseGoogleNewsRss(xmlText);
@@ -100,9 +100,7 @@ async function fetchGoogleNews(query) {
 async function fetchHackerNews(query) {
   const fiveDaysAgo = Math.floor((Date.now() - 5 * 24 * 60 * 60 * 1000) / 1000);
   const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(query)}&tags=story&hitsPerPage=20&numericFilters=created_at_i>${fiveDaysAgo}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
-  if (!res.ok) throw new Error(`HN HTTP ${res.status}`);
-  const data = await res.json();
+  const data = await fetchWithRetry(url);
   return (data.hits || []).map(hit => {
     const title = hit.title || hit.story_title || '';
     const link = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
@@ -118,12 +116,9 @@ async function fetchRedditAI() {
   const subs = ['artificial', 'MachineLearning', 'LocalLLaMA', 'singularity'];
   const sub = subs[Math.floor(Math.random() * subs.length)];
   const url = `https://www.reddit.com/r/${sub}/hot.json?limit=20&raw_json=1`;
-  const res = await fetch(url, {
-    signal: AbortSignal.timeout(12000),
+  const json = await fetchWithRetry(url, {
     headers: { 'User-Agent': 'AI-Bloomberg/1.0 (news dashboard; +https://github.com/ai-bloomberg)' },
   });
-  if (!res.ok) throw new Error(`Reddit HTTP ${res.status}`);
-  const json = await res.json();
   const children = json?.data?.children || [];
   return children
     .map(child => {
@@ -173,9 +168,7 @@ async function fetchTechRSS() {
 
   const results = await Promise.allSettled(picks.map(async (feed) => {
     const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-    const res = await fetch(apiUrl, { signal: AbortSignal.timeout(12000) });
-    if (!res.ok) throw new Error(`${feed.name} HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchWithRetry(apiUrl);
     if (data.status !== 'ok') throw new Error(`rss2json ${feed.name}: ${data.message}`);
     return (data.items || [])
       .filter(item => {
@@ -271,8 +264,7 @@ async function fetchArxivAI() {
   const cats = ['cs.AI', 'cs.CL', 'cs.LG', 'cs.CV'];
   const cat = cats[Math.floor(Math.random() * cats.length)];
   const url = `https://export.arxiv.org/api/query?search_query=cat:${cat}&sortBy=submittedDate&sortOrder=descending&max_results=15`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`ArXiv HTTP ${res.status}`);
+  const res = await fetchWithTimeout(url, {}, 15000);
   const xmlText = await res.text();
   return parseArxivAtom(xmlText);
 }
@@ -327,6 +319,13 @@ function dedupeAndSort(groupedItems) {
 
 
 
+// ── In-flight composite request deduplication ────────────────────────────
+// Prevents duplicate work when searchAINews is called concurrently with the
+// same query (e.g. React strict mode, fast refresh). The fetch-level dedup
+// in fetch.js prevents duplicate network calls, but this avoids redundant
+// parsing, classification, and deduplication work as well.
+const inflightSearches = new Map();
+
 // ── Main export ────────────────────────────────────────────────────────────
 export async function searchAINews(query = '') {
   // Pick a dynamic query if none specified
@@ -337,34 +336,46 @@ export async function searchAINews(query = '') {
   const cached = readCache(fullCacheKey, CACHE_TTL_MS);
   if (cached) return cached;
 
-  // Fire all 5 sources in parallel — don't fail if some break
-  const results = await Promise.allSettled([
-    fetchGoogleNews(useQuery),
-    fetchHackerNews(useQuery),
-    fetchRedditAI(),
-    fetchTechRSS(),
-    fetchArxivAI(),
-  ]);
-
-  // Collect per-source groups (not flat merge)
-  const grouped = [];
-  const errors = [];
-  for (const r of results) {
-    if (r.status === 'fulfilled' && r.value.length > 0) {
-      grouped.push(r.value);
-    } else if (r.status === 'rejected') {
-      errors.push(r.reason?.message || String(r.reason));
-    }
+  // Dedup concurrent searches for the same query
+  if (inflightSearches.has(fullCacheKey)) {
+    return inflightSearches.get(fullCacheKey);
   }
 
-  if (grouped.length === 0) throw new Error(`All sources failed: ${errors.join('; ')}`);
+  const searchPromise = (async () => {
+    // Fire all 5 sources in parallel — don't fail if some break
+    const results = await Promise.allSettled([
+      fetchGoogleNews(useQuery),
+      fetchHackerNews(useQuery),
+      fetchRedditAI(),
+      fetchTechRSS(),
+      fetchArxivAI(),
+    ]);
 
-  // Interleave + dedupe: round-robin across sources, shuffle within each
-  const final = dedupeAndSort(grouped).slice(0, 50);
-  if (final.length === 0) throw new Error('No results found.');
+    // Collect per-source groups (not flat merge)
+    const grouped = [];
+    const errors = [];
+    for (const r of results) {
+      if (r.status === 'fulfilled' && r.value.length > 0) {
+        grouped.push(r.value);
+      } else if (r.status === 'rejected') {
+        errors.push(r.reason?.message || String(r.reason));
+      }
+    }
 
-  writeCache(fullCacheKey, final);
-  return final;
+    if (grouped.length === 0) throw new Error(`All sources failed: ${errors.join('; ')}`);
+
+    // Interleave + dedupe: round-robin across sources, shuffle within each
+    const final = dedupeAndSort(grouped).slice(0, 50);
+    if (final.length === 0) throw new Error('No results found.');
+
+    writeCache(fullCacheKey, final);
+    return final;
+  })();
+
+  inflightSearches.set(fullCacheKey, searchPromise);
+  searchPromise.finally(() => inflightSearches.delete(fullCacheKey));
+
+  return searchPromise;
 }
 
 export const FALLBACK_NEWS = [];

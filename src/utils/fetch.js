@@ -1,10 +1,40 @@
 /**
  * Shared fetch helpers: retry with exponential backoff, timeout, 429 handling.
- * Replaces the inline fetchWithRetry in useMarketData.
+ * Includes in-flight request deduplication to prevent duplicate network calls.
  */
 
 const DEFAULT_TIMEOUT = 15000; // 15s
 const DEFAULT_RETRIES = 2;
+
+// ── In-flight request deduplication ─────────────────────────────────────
+// Tracks pending promises by URL. If a request is already in-flight for a
+// given URL, callers get the same promise instead of a new network call.
+// This prevents duplicate requests from React strict mode, fast refresh,
+// or multiple components mounting simultaneously.
+
+const inflightRequests = new Map();
+
+/**
+ * Wrap a fetch-like async function with URL-based deduplication.
+ * If the same URL is already being fetched, returns the existing promise.
+ * Cleans up automatically after settlement (resolve or reject).
+ *
+ * @param {string} url - Request URL (dedup key)
+ * @param {() => Promise<T>} fetchFn - The actual fetch function to call
+ * @returns {Promise<T>}
+ */
+export function dedupedFetch(url, fetchFn) {
+  if (inflightRequests.has(url)) {
+    return inflightRequests.get(url);
+  }
+
+  const promise = fetchFn().finally(() => {
+    inflightRequests.delete(url);
+  });
+
+  inflightRequests.set(url, promise);
+  return promise;
+}
 
 /**
  * Fetch with exponential backoff retry.
@@ -18,32 +48,34 @@ const DEFAULT_RETRIES = 2;
  * @returns {Promise<any>} Parsed JSON response
  */
 export async function fetchWithRetry(url, opts = {}, maxRetries = DEFAULT_RETRIES) {
-  const timeout = opts.timeout || DEFAULT_TIMEOUT;
+  return dedupedFetch(url, async () => {
+    const timeout = opts.timeout || DEFAULT_TIMEOUT;
 
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      const res = await fetch(url, {
-        ...opts,
-        signal: opts.signal || AbortSignal.timeout(timeout),
-      });
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        const res = await fetch(url, {
+          ...opts,
+          signal: opts.signal || AbortSignal.timeout(timeout),
+        });
 
-      if (res.status === 429) {
-        const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
-        if (attempt < maxRetries) {
-          await new Promise((r) => setTimeout(r, wait));
-          continue;
+        if (res.status === 429) {
+          const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
+          if (attempt < maxRetries) {
+            await new Promise((r) => setTimeout(r, wait));
+            continue;
+          }
+          throw new Error(`Rate limited (429) after ${maxRetries + 1} attempts`);
         }
-        throw new Error(`Rate limited (429) after ${maxRetries + 1} attempts`);
-      }
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } catch (e) {
-      if (attempt === maxRetries) throw e;
-      const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
-      await new Promise((r) => setTimeout(r, wait));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (e) {
+        if (attempt === maxRetries) throw e;
+        const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
+        await new Promise((r) => setTimeout(r, wait));
+      }
     }
-  }
+  });
 }
 
 /**
@@ -56,10 +88,12 @@ export async function fetchWithRetry(url, opts = {}, maxRetries = DEFAULT_RETRIE
  * @returns {Promise<Response>}
  */
 export async function fetchWithTimeout(url, opts = {}, timeout = DEFAULT_TIMEOUT) {
-  const res = await fetch(url, {
-    ...opts,
-    signal: opts.signal || AbortSignal.timeout(timeout),
+  return dedupedFetch(url, async () => {
+    const res = await fetch(url, {
+      ...opts,
+      signal: opts.signal || AbortSignal.timeout(timeout),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res;
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res;
 }
