@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { searchAINews } from '../utils/search';
 import { clearCachePrefix } from '../utils/cache';
 
@@ -11,6 +11,7 @@ export function useNews() {
   const [lastUpdated, setLastUpdated] = useState(new Date());
   const [newsFlash, setNewsFlash] = useState(false);
   const [refreshCountdown, setRefreshCountdown] = useState(600);
+  const flashTimerRef = useRef(null);
 
   const fetchNews = useCallback(async (query = '', isAutoRefresh = false) => {
     if (!isAutoRefresh) setLoading(true);
@@ -23,8 +24,13 @@ export function useNews() {
       } else {
         setNews(results);
         if (isAutoRefresh) {
+          // Clear any pending flash timer before setting a new one
+          if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
           setNewsFlash(true);
-          setTimeout(() => setNewsFlash(false), 1500);
+          flashTimerRef.current = setTimeout(() => {
+            setNewsFlash(false);
+            flashTimerRef.current = null;
+          }, 1500);
         }
       }
       setLastUpdated(new Date());
@@ -35,6 +41,13 @@ export function useNews() {
       if (!isAutoRefresh) setNews([]);
     }
     if (!isAutoRefresh) setLoading(false);
+  }, []);
+
+  // Cleanup flash timer on unmount
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
   }, []);
 
   // Clear stale cache on mount + initial fetch
