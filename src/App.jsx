@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useTheme } from './hooks/useTheme';
 import { useNews } from './hooks/useNews';
@@ -6,12 +6,7 @@ import { useSearch } from './hooks/useSearch';
 import { useAlerts } from './hooks/useAlerts';
 import { computeStats, overallSentiment } from './utils/extractData';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { NewsDetailModal } from './components/NewsDetailModal';
 import { TrendingTerminal } from './components/TrendingTerminal';
-import { ModelComparison } from './components/ModelComparison';
-import { FreeAPIKey } from './components/FreeAPIKey';
-import { HFTrendingModels } from './components/HFTrendingModels';
-import { BenchmarkTracker } from './components/BenchmarkTracker';
 import { SentimentBar } from './components/SentimentBar';
 import { LeftSidebar } from './components/LeftSidebar';
 import { Header } from './components/Header';
@@ -22,6 +17,24 @@ import { Stats } from './components/Stats';
 import { MainNews } from './components/MainNews';
 import { NewsCard } from './components/NewsCard';
 import { EmptyState } from './components/EmptyState';
+
+// Lazy-loaded components (not needed for initial render)
+const NewsDetailModal = lazy(() => import('./components/NewsDetailModal').then(m => ({ default: m.NewsDetailModal })));
+const ModelComparison = lazy(() => import('./components/ModelComparison').then(m => ({ default: m.ModelComparison })));
+const FreeAPIKey = lazy(() => import('./components/FreeAPIKey').then(m => ({ default: m.FreeAPIKey })));
+const HFTrendingModels = lazy(() => import('./components/HFTrendingModels').then(m => ({ default: m.HFTrendingModels })));
+const BenchmarkTracker = lazy(() => import('./components/BenchmarkTracker').then(m => ({ default: m.BenchmarkTracker })));
+
+function LazyFallback() {
+  return (
+    <div className="flex items-center justify-center py-12">
+      <svg className="w-6 h-6 animate-spin text-cyan-500" fill="none" viewBox="0 0 24 24">
+        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+      </svg>
+    </div>
+  );
+}
 
 // ── App ───────────────────────────────────────────────────────────────────────
 function App() {
@@ -138,28 +151,36 @@ function App() {
             {/* Model Comparison view */}
             {activeCategory === 'Compare' && (
               <ErrorBoundary name="Model Comparison">
-                <ModelComparison sentiment={sentiment} />
+                <Suspense fallback={<LazyFallback />}>
+                  <ModelComparison sentiment={sentiment} />
+                </Suspense>
               </ErrorBoundary>
             )}
 
             {/* Benchmark Tracker view */}
             {activeCategory === 'Benchmarks' && (
               <ErrorBoundary name="Benchmarks">
-                <BenchmarkTracker />
+                <Suspense fallback={<LazyFallback />}>
+                  <BenchmarkTracker />
+                </Suspense>
               </ErrorBoundary>
             )}
 
             {/* Free API Key view */}
             {activeCategory === 'Free API Key' && (
               <ErrorBoundary name="Free API Key">
-                <FreeAPIKey />
+                <Suspense fallback={<LazyFallback />}>
+                  <FreeAPIKey />
+                </Suspense>
               </ErrorBoundary>
             )}
 
             {/* HF Models view */}
             {activeCategory === 'HF Models' && (
               <ErrorBoundary name="HF Models">
-                <HFTrendingModels />
+                <Suspense fallback={<LazyFallback />}>
+                  <HFTrendingModels />
+                </Suspense>
               </ErrorBoundary>
             )}
 
@@ -207,12 +228,14 @@ function App() {
         </footer>
       </main>
 
-      <NewsDetailModal
-        news={selectedNews}
-        onClose={() => setSelectedNews(null)}
-        isBookmarked={selectedNews ? isBookmarked(selectedNews.id) : false}
-        toggleBookmark={toggleBookmark}
-      />
+      <Suspense fallback={null}>
+        <NewsDetailModal
+          news={selectedNews}
+          onClose={() => setSelectedNews(null)}
+          isBookmarked={selectedNews ? isBookmarked(selectedNews.id) : false}
+          toggleBookmark={toggleBookmark}
+        />
+      </Suspense>
 
       <ErrorBoundary name="Sidebar">
         <LeftSidebar newsItems={news} alerts={alerts} />
