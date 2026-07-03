@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle }) {
+export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle, triggeredCount = 0, onAlertToggle }) {
   const [time, setTime] = useState(new Date());
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
@@ -83,6 +83,21 @@ export function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle }) {
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
+            </button>
+            {/* Notification bell */}
+            <button
+              onClick={onAlertToggle}
+              className="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+              aria-label="Alerts"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              {triggeredCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full text-[8px] text-white flex items-center justify-center font-bold animate-pulse">
+                  {triggeredCount > 9 ? '9+' : triggeredCount}
+                </span>
+              )}
             </button>
           </div>
         </div>

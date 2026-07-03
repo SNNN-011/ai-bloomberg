@@ -95,6 +95,8 @@ function App() {
         toggleTheme={toggleTheme}
         onMenuToggle={() => setSidebarOpen(true)}
         onTrendingToggle={() => setTrendingOpen(true)}
+        triggeredCount={alerts.triggered.length}
+        onAlertToggle={() => setSidebarOpen(true)}
       />
       <ErrorBoundary name="Ticker">
         <Ticker items={tickerItems} status={tickerStatus} lastUpdate={tickerLastUpdate} />
