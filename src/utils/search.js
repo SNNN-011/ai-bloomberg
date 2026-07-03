@@ -29,6 +29,7 @@ const CATEGORY_KEYWORDS = {
   Policy: ['policy', 'regulation', 'law', 'lawsuit', 'ban', 'safety', 'ethics', 'government', 'congress', 'eu ai act', 'copyright', 'privacy', 'bias'],
   Web3: ['web3', 'blockchain', 'defi', 'nft', 'dao', 'token', 'ethereum', 'solana', 'crypto', 'bitcoin', 'l2', 'layer 2', 'smart contract', 'dapp', 'wallet', 'staking', 'airdrop', 'dex', 'amm'],
   'AI Agents': ['ai agent', 'agent framework', 'langchain', 'autogpt', 'crewai', 'agentgpt', 'autonomous agent', 'tool use', 'function calling', 'agent memory', 'multi-agent', 'agent orchestration'],
+  DeFi: ['defi', 'yield farming', 'liquidity pool', 'amm', 'dex', 'uniswap', 'aave', 'compound', 'maker', 'curve', 'lending protocol', 'flash loan', 'tvl', 'total value locked', 'swap', 'vault'],
 };
 
 // Track last used query index per session
