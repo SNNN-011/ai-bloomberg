@@ -3,6 +3,7 @@ import { useState } from 'react';
 const SOURCES = [
   'Google News', 'Hacker News', 'Reddit', 'arXiv',
   'TechCrunch', 'MIT Tech Review', 'The Verge', 'Ars Technica',
+  'CoinDesk', 'The Block', 'Decrypt', 'Blockworks',
 ];
 const TIME_RANGES = [
   { label: 'All', value: 'all' },
@@ -15,7 +16,7 @@ const SORT_OPTIONS = [
   { label: 'Oldest', value: 'oldest' },
   { label: 'Relevance', value: 'relevance' },
 ];
-const FILTER_CATEGORIES = ['Models', 'Companies', 'Research', 'Tools', 'Policy', 'General'];
+const FILTER_CATEGORIES = ['Models', 'Companies', 'Research', 'Tools', 'Policy', 'Web3', 'AI Agents', 'General'];
 
 export function SearchBar({ searchQuery, setSearchQuery, onSearch, loading, filters, onFiltersChange }) {
   const [showFilters, setShowFilters] = useState(false);

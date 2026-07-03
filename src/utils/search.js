@@ -18,6 +18,7 @@ const QUERY_POOLS = {
   tools: ['AI developer tools framework', 'AI coding assistant', 'AI agent automation'],
   news: ['AI news today', 'artificial intelligence latest', 'AI regulation policy'],
   trending: ['AI product launch release', 'generative AI creative', 'AI robotics autonomous'],
+  web3: ['Web3 blockchain DeFi', 'crypto Ethereum Solana', 'NFT DAO token governance'],
 };
 
 const CATEGORY_KEYWORDS = {
@@ -26,6 +27,8 @@ const CATEGORY_KEYWORDS = {
   Research: ['research', 'paper', 'arxiv', 'study', 'benchmark', 'scaling', 'training', 'fine-tune', 'rlhf', 'breakthrough', 'discover', 'science'],
   Tools: ['tool', 'app', 'release', 'launch', 'available', 'open source', 'github', 'sdk', 'api', 'framework', 'library', 'plugin', 'extension', 'agent'],
   Policy: ['policy', 'regulation', 'law', 'lawsuit', 'ban', 'safety', 'ethics', 'government', 'congress', 'eu ai act', 'copyright', 'privacy', 'bias'],
+  Web3: ['web3', 'blockchain', 'defi', 'nft', 'dao', 'token', 'ethereum', 'solana', 'crypto', 'bitcoin', 'l2', 'layer 2', 'smart contract', 'dapp', 'wallet', 'staking', 'airdrop', 'dex', 'amm'],
+  'AI Agents': ['ai agent', 'agent framework', 'langchain', 'autogpt', 'crewai', 'agentgpt', 'autonomous agent', 'tool use', 'function calling', 'agent memory', 'multi-agent', 'agent orchestration'],
 };
 
 // Track last used query index per session
@@ -269,6 +272,65 @@ async function fetchArxivAI() {
   return parseArxivAtom(xmlText);
 }
 
+// ── Source 6: Web3 RSS (CoinDesk, The Block, Decrypt, Blockworks) ──────────
+const WEB3_RSS_FEEDS = [
+  { name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
+  { name: 'The Block', url: 'https://www.theblock.co/rss.xml' },
+  { name: 'Decrypt', url: 'https://decrypt.co/feed' },
+  { name: 'Blockworks', url: 'https://blockworks.co/feed' },
+];
+
+function parseWeb3Rss(xmlText, sourceName) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  const items = doc.querySelectorAll('item');
+
+  return Array.from(items).slice(0, 15).map(item => {
+    const getText = (tag) => {
+      const el = item.getElementsByTagName(tag)[0];
+      return el ? el.textContent.trim() : '';
+    };
+
+    const title = getText('title').replace(/\s+/g, ' ').trim();
+    const link = getText('link');
+    const pubDate = getText('pubDate');
+    const descRaw = getText('description');
+    const summary = stripHtml(descRaw).slice(0, 280);
+    const date = pubDate ? new Date(pubDate) : new Date();
+
+    return {
+      id: hashId(link || `${sourceName}_${title}`),
+      title,
+      summary: summary || title,
+      source: sourceName,
+      url: link,
+      publishedAt: date.toISOString(),
+      time: formatRelativeTime(date),
+      category: classifyCategory(`${title} ${summary}`),
+    };
+  }).filter(n => n.title && n.url && n.title.length > 10);
+}
+
+async function fetchWeb3RSS() {
+  // Pick 2 random feeds per refresh for variety
+  const shuffled = [...WEB3_RSS_FEEDS].sort(() => Math.random() - 0.5);
+  const picked = shuffled.slice(0, 2);
+
+  const results = await Promise.allSettled(
+    picked.map(async (feed) => {
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
+      const res = await fetchWithTimeout(proxyUrl, {}, 15000);
+      const xml = await res.text();
+      if (!xml.includes('<item') && !xml.includes('<entry')) return [];
+      return parseWeb3Rss(xml, feed.name);
+    })
+  );
+
+  return results
+    .filter(r => r.status === 'fulfilled')
+    .flatMap(r => r.value);
+}
+
 // ── Merge / dedupe ─────────────────────────────────────────────────────────
 function shuffleArray(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -342,13 +404,14 @@ export async function searchAINews(query = '') {
   }
 
   const searchPromise = (async () => {
-    // Fire all 5 sources in parallel — don't fail if some break
+    // Fire all 6 sources in parallel — don't fail if some break
     const results = await Promise.allSettled([
       fetchGoogleNews(useQuery),
       fetchHackerNews(useQuery),
       fetchRedditAI(),
       fetchTechRSS(),
       fetchArxivAI(),
+      fetchWeb3RSS(),
     ]);
 
     // Collect per-source groups (not flat merge)
