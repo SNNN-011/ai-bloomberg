@@ -155,6 +155,90 @@ function SourcesSection({ sources }) {
   );
 }
 
+// ── DeFi TVL by Chain ──────────────────────────────────────────────────────
+function formatTVL(n) {
+  if (!n) return '$0';
+  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`;
+  if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(0)}M`;
+  return `$${(n / 1e3).toFixed(0)}K`;
+}
+
+function DeFiTVLSection({ defiTvl }) {
+  if (!defiTvl || !defiTvl.chains || defiTvl.chains.length === 0) {
+    return (
+      <div className="px-3 pb-3 text-[10px] text-slate-600">$ loading TVL data...</div>
+    );
+  }
+  const { chains, totalTvl } = defiTvl;
+  const maxTvl = chains[0]?.tvl || 1;
+  return (
+    <div className="pb-2 px-3 space-y-1.5">
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-[9px] text-slate-500">Total DeFi TVL</span>
+        <span className="text-[10px] text-cyan-400 font-semibold">{formatTVL(totalTvl)}</span>
+      </div>
+      {chains.slice(0, 8).map((chain) => {
+        const pct = (chain.tvl / maxTvl) * 100;
+        return (
+          <div key={chain.name} className="space-y-0.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-slate-300 font-medium">{chain.name}</span>
+              <span className="text-[10px] text-slate-400">{formatTVL(chain.tvl)}</span>
+            </div>
+            <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-700"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Gas Fees Widget ────────────────────────────────────────────────────────
+function GasSection({ gasPrices }) {
+  if (!gasPrices) {
+    return (
+      <div className="px-3 pb-3 text-[10px] text-slate-600">$ loading gas...</div>
+    );
+  }
+
+  const chain = gasPrices.eth || gasPrices.polygon;
+  const chainLabel = gasPrices.eth ? 'ETH' : 'POLYGON';
+  if (!chain) {
+    return (
+      <div className="px-3 pb-3 text-[10px] text-slate-600">$ gas data unavailable</div>
+    );
+  }
+
+  const tiers = [
+    { label: '🐢 Standard', value: chain.standard, color: 'text-emerald-400' },
+    { label: '⚡ Fast', value: chain.fast, color: 'text-amber-400' },
+    { label: '🚀 Rapid', value: chain.rapid, color: 'text-red-400' },
+  ];
+
+  return (
+    <div className="pb-2 px-3">
+      <div className="flex items-center gap-1.5 mb-1.5">
+        <span className="text-[9px] text-slate-500">{chainLabel} Gas</span>
+        <span className="text-[8px] text-slate-600">Gwei</span>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {tiers.map((t) => (
+          <div key={t.label} className="bg-slate-800/50 rounded px-2 py-1.5 text-center">
+            <div className="text-[8px] text-slate-500 mb-0.5">{t.label}</div>
+            <div className={`text-[11px] font-bold ${t.color}`}>{t.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Collapsible section wrapper ─────────────────────────────────────────────
 function Section({ label, color, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -242,6 +326,16 @@ export function LeftSidebarContent({ newsItems, alerts }) {
               {crypto.map(c => <MarketRow key={c.id} item={c} flashed={isRefreshing} />)}
             </div>
           )}
+        </Section>
+
+        {/* DEFI TVL */}
+        <Section label="DeFi TVL" color="emerald">
+          <DeFiTVLSection defiTvl={defiTvl} />
+        </Section>
+
+        {/* GAS FEES */}
+        <Section label="GAS FEES" color="amber" defaultOpen={false}>
+          <GasSection gasPrices={gasPrices} />
         </Section>
 
         {/* AI STOCKS · SENTIMENT */}

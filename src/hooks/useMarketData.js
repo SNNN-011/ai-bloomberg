@@ -194,6 +194,7 @@ export function useMarketData(newsItems = []) {
   const [lastFetch, setLastFetch] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const mountedRef = useRef(true);
+  const cryptoLenRef = useRef(0);
 
   const doRefresh = useCallback(async (force = false) => {
     setIsRefreshing(true);
@@ -222,12 +223,13 @@ export function useMarketData(newsItems = []) {
 
     if (cryptoResult.status === 'fulfilled') {
       setCrypto(cryptoResult.value);
+      cryptoLenRef.current = cryptoResult.value.length;
       setStatus('live');
       setLastFetch(Date.now());
       writeCache(CACHE_KEY, { crypto: cryptoResult.value });
     } else {
       console.warn('[market] crypto fetch failed:', cryptoResult.reason?.message);
-      if (crypto.length === 0) setStatus('stale');
+      if (cryptoLenRef.current === 0) setStatus('stale');
     }
 
     if (defiResult.status === 'fulfilled' && defiResult.value) {
