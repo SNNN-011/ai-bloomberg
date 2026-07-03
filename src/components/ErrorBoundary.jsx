@@ -19,7 +19,7 @@ export class ErrorBoundary extends Component {
       const { fallback, name } = this.props;
       if (fallback) return fallback;
       return (
-        <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 text-center">
+        <div role="alert" className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 text-center">
           <p className="text-xs text-red-400 font-medium mb-1">
             {name || 'Widget'} failed to load
           </p>
