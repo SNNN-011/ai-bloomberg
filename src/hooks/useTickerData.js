@@ -151,6 +151,7 @@ export function useTickerData(newsItems = []) {
   const [status, setStatus] = useState('idle');
   const [lastUpdate, setLastUpdate] = useState(null);
   const mountedRef = useRef(true);
+  const cryptoLenRef = useRef(0);
 
   const doFetch = useCallback(async (force = false) => {
     // Try cache first (unless forced)
@@ -169,13 +170,14 @@ export function useTickerData(newsItems = []) {
       if (!mountedRef.current) return;
       if (data.length > 0) {
         setCryptoItems(data);
+        cryptoLenRef.current = data.length;
         setStatus('live');
         setLastUpdate(Date.now());
         writeCache(CACHE_KEY, data);
       }
     } catch (e) {
       console.warn('[ticker] fetch failed:', e.message);
-      if (cryptoItems.length === 0) setStatus('stale');
+      if (cryptoLenRef.current === 0) setStatus('stale');
     }
   }, []);
 

@@ -1,19 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { fetchWithRetry } from '../utils/fetch';
 
-const FREE_API_QUERIES = [
-  'free API key',
-  'free api key giveaway',
-  'free openai api key',
-  'free anthropic api key',
-  'free claude api key',
-  'free gpt api key',
-  'api key free tier',
-  'free api access',
-  'api free credits',
-  'free llm api',
-];
-
 // RSS sources that often cover API keys, free tiers, developer tools
 const API_NEWS_FEEDS = [
   { name: 'TechCrunch', url: 'https://techcrunch.com/feed/' },

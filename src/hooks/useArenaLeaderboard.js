@@ -15,7 +15,7 @@ const ARENA_PAGES = {
 function parseArenaTable(markdown) {
   const entries = [];
   // Match table rows: | rank | spread | model-info | score | votes | price | context |
-  const rowRegex = /\|\s*(\d+)\s*\|\s*\d+\s*\|\s*(.*?)\|\s*(\d+[±+][\d\/\-]+[^|]*)\s*\|/g;
+  const rowRegex = /\|\s*(\d+)\s*\|\s*\d+\s*\|\s*(.*?)\|\s*(\d+[±+][\d/-]+[^|]*)\s*\|/g;
   let m;
 
   while ((m = rowRegex.exec(markdown)) !== null) {

@@ -145,8 +145,6 @@ export function BenchmarkTracker() {
 
   const bench = BENCHMARK_FIELDS[selected];
   const models = data || FALLBACK;
-  const scores = models.map(m => m.scores[bench.key] || 0);
-  const maxScore = Math.max(...scores, 1);
 
   return (
     <div className="glass-card bg-white/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-white/[0.06] rounded-xl overflow-hidden glass-highlight">

@@ -1,7 +1,7 @@
 export function SentimentBar({ sentiment }) {
   if (!sentiment || sentiment.total === 0) return null;
 
-  const { positive, negative, neutral, total, score, label } = sentiment;
+  const { positive, negative, neutral, total, label } = sentiment;
   const posPct = Math.round((positive / total) * 100);
   const negPct = Math.round((negative / total) * 100);
   const neuPct = 100 - posPct - negPct;

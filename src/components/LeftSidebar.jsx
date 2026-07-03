@@ -279,7 +279,7 @@ export function LeftSidebarContent({ newsItems, alerts }) {
     return computeStats(newsItems);
   }, [newsItems]);
 
-  const [tick, setTick] = useState(0);
+  const [_tick, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 30000); return () => clearInterval(id); }, []);
 
   const statusMap = {

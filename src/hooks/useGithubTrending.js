@@ -4,8 +4,7 @@ import { fetchTrending } from '../utils/github';
 const STORAGE_KEY = 'ai-bloomberg-trending';
 const POLL_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
 const TICK_MS = 1000;
-const MAX_RETRIES = 3;
-const RETRY_BASE_DELAY_MS = 2000; // 2 seconds base for exponential backoff
+
 
 function loadPersisted() {
   try {
@@ -30,34 +29,6 @@ function persist(state) {
   } catch {
     // ignore
   }
-}
-
-// Calculate delay until next 10-minute wall-clock sync (:00, :10, :20, :30, :40, :50)
-function getDelayToNextSync() {
-  const now = new Date();
-  const minutes = now.getMinutes();
-  const seconds = now.getSeconds();
-  const ms = now.getMilliseconds();
-  
-  // Find next 10-minute mark
-  const nextTenMinute = Math.ceil(minutes / 10) * 10;
-  let nextPoll;
-  
-  if (nextTenMinute >= 60) {
-    // Roll over to next hour
-    nextPoll = new Date(now);
-    nextPoll.setHours(nextPoll.getHours() + 1);
-    nextPoll.setMinutes(0);
-    nextPoll.setSeconds(0);
-    nextPoll.setMilliseconds(0);
-  } else {
-    nextPoll = new Date(now);
-    nextPoll.setMinutes(nextTenMinute);
-    nextPoll.setSeconds(0);
-    nextPoll.setMilliseconds(0);
-  }
-  
-  return Math.max(0, nextPoll.getTime() - now.getTime());
 }
 
 // Compare prev list vs new list, return new state with NEW flags and a log entry
