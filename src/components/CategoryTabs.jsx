@@ -1,0 +1,28 @@
+const CATEGORIES = ['All', 'Models', 'Companies', 'Research', 'Tools', 'Policy', 'Bookmarks', 'Compare', 'Benchmarks', 'Free API Key', 'HF Models'];
+
+export function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount }) {
+  return (
+    <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4">
+        <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-2">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-medium rounded-md whitespace-nowrap transition-all ${
+                activeCategory === cat
+                  ? 'bg-cyan-600 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              {cat}
+              {cat === 'Bookmarks' && bookmarkCount > 0 && (
+                <span className="ml-1.5 px-1.5 py-0.5 bg-cyan-500/30 rounded text-[10px]">{bookmarkCount}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

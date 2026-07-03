@@ -1,0 +1,68 @@
+import { useState, useEffect } from 'react';
+
+export function Header({ theme, toggleTheme }) {
+  const [time, setTime] = useState(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const timeString = time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dateString = time.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+  return (
+    <header className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 transition-colors">
+      <div className="border-b border-slate-200/70 dark:border-slate-800/50">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 sm:gap-4 text-slate-500 dark:text-slate-400">
+            <span className="hidden sm:inline">{dateString}</span>
+            <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">|</span>
+            <span>{timeString} EST</span>
+          </div>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <button
+              onClick={toggleTheme}
+              className="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1.5"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                  <span className="hidden sm:inline">Light</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                  </svg>
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              )}
+            </button>
+            <a href="#" className="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors hidden sm:inline">Subscribe</a>
+            <a href="#" className="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors hidden sm:inline">Sign In</a>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-sm sm:text-lg">AI</span>
+            </div>
+            <div>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">AI BLOOMBERG</h1>
+              <p className="text-[9px] sm:text-[10px] text-slate-500 tracking-widest uppercase">Artificial Intelligence Intelligence</p>
+            </div>
+          </div>
+          <div className="text-right hidden md:block">
+            <p className="text-xs text-slate-500">Powered by Real-time Web Search</p>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
