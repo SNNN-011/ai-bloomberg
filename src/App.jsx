@@ -277,13 +277,13 @@ function App() {
 
       {/* Mobile drawers */}
       <MobileDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} side="left">
-        <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 font-mono text-[12px] leading-relaxed">
+        <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 text-[12px] leading-relaxed">
           <LeftSidebarContent newsItems={news} alerts={alerts} />
         </div>
       </MobileDrawer>
 
       <MobileDrawer open={trendingOpen} onClose={() => setTrendingOpen(false)} side="right">
-        <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 font-mono text-[12px] leading-relaxed">
+        <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 text-[12px] leading-relaxed">
           <TrendingContent onPoll={() => fetchNews(searchQuery, true)} />
         </div>
       </MobileDrawer>

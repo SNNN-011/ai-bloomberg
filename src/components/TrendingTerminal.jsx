@@ -24,10 +24,10 @@ function formatCountdown(s) {
 }
 
 const STATUS_STYLES = {
-  live: { dot: 'bg-emerald-400', text: 'text-emerald-400', label: 'LIVE' },
-  loading: { dot: 'bg-cyan-400 animate-pulse', text: 'text-cyan-400', label: 'SYNC' },
-  stale: { dot: 'bg-amber-400', text: 'text-amber-400', label: 'STALE' },
-  idle: { dot: 'bg-slate-500', text: 'text-slate-500', label: 'IDLE' },
+  live: { dot: 'bg-emerald-400', text: 'text-emerald-400', label: 'Live', bg: 'bg-emerald-500/10' },
+  loading: { dot: 'bg-cyan-400 animate-pulse', text: 'text-cyan-400', label: 'Syncing', bg: 'bg-cyan-500/10' },
+  stale: { dot: 'bg-amber-400', text: 'text-amber-400', label: 'Stale', bg: 'bg-amber-500/10' },
+  idle: { dot: 'bg-slate-500', text: 'text-slate-500', label: 'Idle', bg: 'bg-slate-500/10' },
 };
 
 /**
@@ -73,45 +73,44 @@ export function TrendingContent({ onPoll }) {
   return (
     <>
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-white/[0.06]">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <span className="text-slate-600">┌─</span>
-            <span className="text-cyan-400 font-semibold tracking-wider">GH://TRENDING</span>
-          </div>
-          <div className="flex items-center gap-1.5">
+      <div className="px-4 pt-4 pb-3 border-b border-white/[0.06] shrink-0">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-bold text-slate-100 tracking-tight">GitHub Trending</h2>
+          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${s.bg} ${s.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
-            <span className={`text-[10px] font-semibold tracking-wider ${s.text}`}>{s.label}</span>
-          </div>
+            {s.label}
+          </span>
         </div>
-        <div className="text-[10px] text-slate-500 space-y-0.5">
-          <div>
-            <span className="text-slate-600">│ </span>
-            Last poll: <span className="text-slate-300">{formatTime(lastPoll)}</span>
-          </div>
-          <div>
-            <span className="text-slate-600">│ </span>
-            Next: <span className="text-slate-300">in {formatCountdown(secondsToNext)}</span>
-          </div>
-          <div className="text-slate-600">└──────────────────────────────</div>
+        <div className="flex items-center gap-3 text-[11px] text-slate-500">
+          <span>Poll <span className="text-slate-300">{formatTime(lastPoll)}</span></span>
+          <span className="text-slate-700">·</span>
+          <span>Next in <span className="text-slate-300">{formatCountdown(secondsToNext)}</span></span>
         </div>
         <button
           onClick={() => { refresh(); if (onPoll) onPoll(); }}
-          className="mt-2 w-full text-[10px] text-slate-500 hover:text-cyan-400 transition-colors text-left"
+          className="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] text-slate-400 hover:bg-white/[0.08] hover:text-slate-200 transition-all cursor-pointer"
         >
-          $ poll --now
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Poll Now
         </button>
       </div>
 
       {/* List */}
-      <div ref={listRef} className="flex-1 overflow-y-auto terminal-scroll">
-        <div className="px-2 py-2">
+      <div ref={listRef} className="flex-1 overflow-y-auto modern-scroll">
+        <div className="px-3 py-3">
           {history.length === 0 ? (
-            <div className="px-2 py-6 text-slate-600 text-[11px]">
-              <div className="animate-pulse">$ fetching github.com/trending...</div>
+            <div className="px-2 py-8 text-center">
+              <div className="inline-flex items-center gap-2 text-slate-500 text-xs">
+                <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Fetching trending repos...
+              </div>
             </div>
           ) : (
-            <ul className="space-y-1">
+            <ul className="space-y-2">
               {history.map((entry) => {
                 const key = `${entry.ts}-${entry.repo.id}`;
                 const isFlash = flashIds.has(key);
@@ -119,47 +118,52 @@ export function TrendingContent({ onPoll }) {
                 return (
                   <li
                     key={key}
-                    className={`group px-2 py-1.5 border-l-2 transition-colors ${
+                    className={`group px-3 py-2.5 rounded-lg border transition-all duration-200 ${
                       isFlash
-                        ? 'border-cyan-400 bg-cyan-500/10 animate-flash'
+                        ? 'border-cyan-400/40 bg-cyan-500/10 animate-flash'
                         : isNew
-                          ? 'border-cyan-700/50 hover:border-cyan-400 hover:bg-slate-900'
-                          : 'border-transparent hover:border-slate-700 hover:bg-slate-900/60'
+                          ? 'border-cyan-700/30 bg-white/[0.02] hover:border-cyan-500/40 hover:bg-white/[0.04]'
+                          : 'border-white/[0.04] hover:border-white/[0.08] hover:bg-white/[0.03]'
                     }`}
                   >
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-slate-600 shrink-0">[{formatTime(entry.ts)}]</span>
-                      {isNew ? (
-                        <span className="text-cyan-400 font-bold text-[10px] tracking-wider shrink-0">
-                          NEW
-                        </span>
-                      ) : (
-                        <span className="text-slate-700 text-[10px] shrink-0">···</span>
-                      )}
-                      <a
-                        href={entry.repo.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-cyan-300 hover:text-cyan-200 hover:underline truncate"
-                        title={entry.repo.fullName}
-                      >
-                        {entry.repo.fullName}
-                      </a>
-                    </div>
-                    <div className="pl-12 text-[10px] text-slate-500 flex items-center gap-2 flex-wrap">
-                      <span className="text-amber-400/80">★ {formatStars(entry.repo.stars)}</span>
-                      {entry.repo.starsToday > 0 && (
-                        <span className="text-emerald-400/80">+{entry.repo.starsToday} today</span>
-                      )}
-                      {entry.repo.language && (
-                        <span className="text-slate-500">· {entry.repo.language}</span>
-                      )}
-                    </div>
-                    {entry.repo.description && (
-                      <div className="pl-12 text-[10px] text-slate-600 truncate group-hover:text-slate-500">
-                        {entry.repo.description}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          {isNew && (
+                            <span className="shrink-0 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-cyan-400 bg-cyan-500/15 rounded">
+                              NEW
+                            </span>
+                          )}
+                          <a
+                            href={entry.repo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 hover:underline truncate"
+                            title={entry.repo.fullName}
+                          >
+                            {entry.repo.fullName}
+                          </a>
+                        </div>
+                        <div className="flex items-center gap-2 text-[10px] flex-wrap mt-1">
+                          <span className="inline-flex items-center gap-0.5 text-amber-400/80">
+                            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            {formatStars(entry.repo.stars)}
+                          </span>
+                          {entry.repo.starsToday > 0 && (
+                            <span className="text-emerald-400/80">+{entry.repo.starsToday} today</span>
+                          )}
+                          {entry.repo.language && (
+                            <span className="text-slate-500">{entry.repo.language}</span>
+                          )}
+                        </div>
+                        {entry.repo.description && (
+                          <div className="text-[11px] text-slate-500 mt-1 line-clamp-2 group-hover:text-slate-400">
+                            {entry.repo.description}
+                          </div>
+                        )}
                       </div>
-                    )}
+                      <span className="shrink-0 text-[10px] text-slate-600 font-mono">{formatTime(entry.ts)}</span>
+                    </div>
                   </li>
                 );
               })}
@@ -169,8 +173,8 @@ export function TrendingContent({ onPoll }) {
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-2 border-t border-white/[0.06] text-[10px] text-slate-600 flex items-center justify-between">
-        <span>{history.length} entries</span>
+      <div className="px-4 py-2.5 border-t border-white/[0.06] text-[10px] text-slate-600 flex items-center justify-between shrink-0">
+        <span>{history.length} repos tracked</span>
         <span className="text-slate-700">github.com/trending</span>
       </div>
     </>
@@ -179,7 +183,7 @@ export function TrendingContent({ onPoll }) {
 
 export function TrendingTerminal({ onPoll }) {
   return (
-    <aside style={{position:'fixed',top:0,right:0,width:320,height:'100vh',zIndex:50}} className="hidden xl:flex flex-col border-l border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 font-mono text-[12px] leading-relaxed">
+    <aside style={{position:'fixed',top:0,right:0,width:340,height:'100vh',zIndex:50}} className="hidden xl:flex flex-col border-l border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 text-[12px] leading-relaxed">
       <TrendingContent onPoll={onPoll} />
     </aside>
   );

@@ -32,7 +32,7 @@ function timeSince(ts) {
 function ChangeBadge({ value }) {
   const isPos = value >= 0;
   return (
-    <span className={`text-[10px] font-semibold ${isPos ? 'text-emerald-400' : 'text-red-400'}`}>
+    <span className={`text-[11px] font-semibold ${isPos ? 'text-emerald-400' : 'text-red-400'}`}>
       {formatChange(value)}
     </span>
   );
@@ -57,17 +57,17 @@ function MarketRow({ item, flashed }) {
     : `https://finance.yahoo.com/quote/${item.symbol}/`;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer"
-      className={`flex items-center gap-2 px-3 py-1.5 hover:bg-slate-800/60 transition-colors group ${flashed ? 'animate-flash bg-cyan-500/10' : ''}`}>
+      className={`flex items-center gap-2.5 px-3 py-2 hover:bg-white/[0.04] rounded-lg transition-colors group ${flashed ? 'animate-flash bg-cyan-500/10' : ''}`}>
       <MiniSpark positive={isPos} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-slate-200 group-hover:text-cyan-400 transition-colors shrink-0">{item.symbol}</span>
-          <span className="text-[9px] text-slate-500 truncate">{item.name}</span>
+          <span className="text-xs font-semibold text-slate-200 group-hover:text-cyan-400 transition-colors shrink-0">{item.symbol}</span>
+          <span className="text-[10px] text-slate-500 truncate">{item.name}</span>
         </div>
-        <div className="flex items-center gap-2">
-          {item.price > 0 && <span className="text-[10px] text-slate-400">{formatPrice(item.price)}</span>}
-          {item.type === 'stock' && item.mentions > 0 && <span className="text-[9px] text-slate-600">{item.mentions} articles</span>}
-          {item.type === 'crypto' && item.volume > 0 && <span className="text-[9px] text-slate-600">Vol {(item.volume / 1e6).toFixed(1)}M</span>}
+        <div className="flex items-center gap-2 mt-0.5">
+          {item.price > 0 && <span className="text-[11px] font-mono text-slate-400">{formatPrice(item.price)}</span>}
+          {item.type === 'stock' && item.mentions > 0 && <span className="text-[10px] text-slate-600">{item.mentions} articles</span>}
+          {item.type === 'crypto' && item.volume > 0 && <span className="text-[10px] text-slate-600">Vol {(item.volume / 1e6).toFixed(1)}M</span>}
         </div>
       </div>
       <div className="flex flex-col items-end gap-0.5">
@@ -84,16 +84,16 @@ function MarketRow({ item, flashed }) {
 function TrendingSection({ topics }) {
   if (!topics || topics.length === 0) {
     return (
-      <div className="px-3 pb-3 text-[10px] text-slate-600">$ waiting for news...</div>
+      <div className="px-3 pb-3 text-[11px] text-slate-500">Waiting for news data...</div>
     );
   }
   return (
-    <div className="pb-2 px-3 space-y-1">
+    <div className="pb-3 px-3 flex flex-wrap gap-1.5">
       {topics.slice(0, 8).map((item, i) => (
-        <div key={i} className="flex items-center justify-between py-0.5 hover:bg-slate-800/40 px-1 rounded transition-colors">
-          <span className="text-[10px] text-cyan-400 font-medium">#{item.tag}</span>
-          <span className="text-[9px] text-slate-500">{item.posts}x</span>
-        </div>
+        <span key={i} className="inline-flex items-center gap-1 px-2.5 py-1 bg-cyan-500/10 text-cyan-400 text-[11px] font-medium rounded-md hover:bg-cyan-500/15 transition-colors cursor-default">
+          #{item.tag}
+          <span className="text-[9px] text-cyan-500/60">{item.posts}x</span>
+        </span>
       ))}
     </div>
   );
@@ -103,11 +103,11 @@ function TrendingSection({ topics }) {
 function CompaniesSection({ companies }) {
   if (!companies || companies.length === 0) {
     return (
-      <div className="px-3 pb-3 text-[10px] text-slate-600">$ waiting for news...</div>
+      <div className="px-3 pb-3 text-[11px] text-slate-500">Waiting for news data...</div>
     );
   }
   return (
-    <div className="pb-2 px-3 space-y-0.5">
+    <div className="pb-3 px-3 space-y-1">
       {companies.slice(0, 8).map((c, i) => {
         const sentimentColor = c.sentiment > 0.1
           ? 'text-emerald-400'
@@ -118,16 +118,14 @@ function CompaniesSection({ companies }) {
           <a key={i}
             href={`https://finance.yahoo.com/quote/${c.symbol}/`}
             target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-between py-1 px-1 hover:bg-slate-800/40 rounded transition-colors group">
+            className="flex items-center justify-between py-1.5 px-2 hover:bg-white/[0.04] rounded-lg transition-colors group">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-slate-200 group-hover:text-cyan-400 transition-colors truncate">{c.name}</span>
-              </div>
-              <span className="text-[8px] text-slate-600">{c.sector}</span>
+              <span className="text-xs text-slate-200 group-hover:text-cyan-400 transition-colors truncate">{c.name}</span>
+              <div className="text-[10px] text-slate-500 mt-0.5">{c.sector}</div>
             </div>
             <div className="flex flex-col items-end shrink-0 ml-2">
-              <span className={`text-[10px] font-semibold ${sentimentColor}`}>{c.change}</span>
-              <span className="text-[8px] text-slate-600">{c.count} articles</span>
+              <span className={`text-[11px] font-mono font-semibold ${sentimentColor}`}>{c.change}</span>
+              <span className="text-[10px] text-slate-500">{c.count} articles</span>
             </div>
           </a>
         );
@@ -140,15 +138,15 @@ function CompaniesSection({ companies }) {
 function SourcesSection({ sources }) {
   if (!sources || sources.length === 0) {
     return (
-      <div className="px-3 pb-3 text-[10px] text-slate-600">$ waiting for news...</div>
+      <div className="px-3 pb-3 text-[11px] text-slate-500">Waiting for news data...</div>
     );
   }
   return (
-    <div className="pb-2 px-3 flex flex-wrap gap-1">
+    <div className="pb-3 px-3 flex flex-wrap gap-1.5">
       {sources.slice(0, 12).map(src => (
-        <span key={src.name} className="px-1.5 py-0.5 text-[9px] bg-slate-800/60 text-slate-400 rounded border border-slate-700/50">
+        <span key={src.name} className="inline-flex items-center px-2 py-1 text-[11px] bg-white/[0.05] text-slate-400 rounded-md border border-white/[0.06]">
           {src.name}
-          <span className="text-slate-600 ml-0.5">({src.count})</span>
+          <span className="text-slate-500 ml-1 text-[10px]">({src.count})</span>
         </span>
       ))}
     </div>
@@ -167,26 +165,26 @@ function formatTVL(n) {
 function DeFiTVLSection({ defiTvl }) {
   if (!defiTvl || !defiTvl.chains || defiTvl.chains.length === 0) {
     return (
-      <div className="px-3 pb-3 text-[10px] text-slate-600">$ loading TVL data...</div>
+      <div className="px-3 pb-3 text-[11px] text-slate-500">Loading DeFi data...</div>
     );
   }
   const { chains, totalTvl } = defiTvl;
   const maxTvl = chains[0]?.tvl || 1;
   return (
-    <div className="pb-2 px-3 space-y-1.5">
+    <div className="pb-3 px-3 space-y-2">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[9px] text-slate-500">Total DeFi TVL</span>
-        <span className="text-[10px] text-cyan-400 font-semibold">{formatTVL(totalTvl)}</span>
+        <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wide">Total DeFi TVL</span>
+        <span className="text-xs text-cyan-400 font-semibold font-mono">{formatTVL(totalTvl)}</span>
       </div>
       {chains.slice(0, 8).map((chain) => {
         const pct = (chain.tvl / maxTvl) * 100;
         return (
           <div key={chain.name} className="space-y-0.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-300 font-medium">{chain.name}</span>
-              <span className="text-[10px] text-slate-400">{formatTVL(chain.tvl)}</span>
+              <span className="text-[11px] text-slate-300 font-medium">{chain.name}</span>
+              <span className="text-[11px] text-slate-400 font-mono">{formatTVL(chain.tvl)}</span>
             </div>
-            <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-700"
                 style={{ width: `${pct}%` }}
@@ -203,35 +201,35 @@ function DeFiTVLSection({ defiTvl }) {
 function GasSection({ gasPrices }) {
   if (!gasPrices) {
     return (
-      <div className="px-3 pb-3 text-[10px] text-slate-600">$ loading gas...</div>
+      <div className="px-3 pb-3 text-[11px] text-slate-500">Loading gas data...</div>
     );
   }
 
   const chain = gasPrices.eth || gasPrices.polygon;
-  const chainLabel = gasPrices.eth ? 'ETH' : 'POLYGON';
+  const chainLabel = gasPrices.eth ? 'Ethereum' : 'Polygon';
   if (!chain) {
     return (
-      <div className="px-3 pb-3 text-[10px] text-slate-600">$ gas data unavailable</div>
+      <div className="px-3 pb-3 text-[11px] text-slate-500">Gas data unavailable</div>
     );
   }
 
   const tiers = [
-    { label: '🐢 Standard', value: chain.standard, color: 'text-emerald-400' },
-    { label: '⚡ Fast', value: chain.fast, color: 'text-amber-400' },
-    { label: '🚀 Rapid', value: chain.rapid, color: 'text-red-400' },
+    { label: 'Standard', value: chain.standard, icon: '🐢', color: 'text-emerald-400' },
+    { label: 'Fast', value: chain.fast, icon: '⚡', color: 'text-amber-400' },
+    { label: 'Rapid', value: chain.rapid, icon: '🚀', color: 'text-red-400' },
   ];
 
   return (
-    <div className="pb-2 px-3">
-      <div className="flex items-center gap-1.5 mb-1.5">
-        <span className="text-[9px] text-slate-500">{chainLabel} Gas</span>
-        <span className="text-[8px] text-slate-600">Gwei</span>
+    <div className="pb-3 px-3">
+      <div className="flex items-center gap-1.5 mb-2">
+        <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wide">{chainLabel}</span>
+        <span className="text-[10px] text-slate-600">Gwei</span>
       </div>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-3 gap-2">
         {tiers.map((t) => (
-          <div key={t.label} className="bg-slate-800/50 rounded px-2 py-1.5 text-center">
-            <div className="text-[8px] text-slate-500 mb-0.5">{t.label}</div>
-            <div className={`text-[11px] font-bold ${t.color}`}>{t.value}</div>
+          <div key={t.label} className="bg-white/[0.04] rounded-lg px-2.5 py-2 text-center">
+            <div className="text-[10px] text-slate-500 mb-0.5">{t.icon} {t.label}</div>
+            <div className={`text-sm font-bold font-mono ${t.color}`}>{t.value}</div>
           </div>
         ))}
       </div>
@@ -239,22 +237,28 @@ function GasSection({ gasPrices }) {
   );
 }
 
-// ── Collapsible section wrapper ─────────────────────────────────────────────
+// ── Modern section wrapper ──────────────────────────────────────────────────
 function Section({ label, color, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
   const colors = {
+    amber: 'text-amber-400 bg-amber-500/10',
+    cyan: 'text-cyan-400 bg-cyan-500/10',
+    purple: 'text-purple-400 bg-purple-500/10',
+    emerald: 'text-emerald-400 bg-emerald-500/10',
+  };
+  const labelColors = {
     amber: 'text-amber-400',
     cyan: 'text-cyan-400',
     purple: 'text-purple-400',
     emerald: 'text-emerald-400',
   };
   return (
-    <div className="border-t border-white/[0.06]">
+    <div className="border-t border-white/[0.04]">
       <button onClick={() => setOpen(!open)}
-        className="w-full px-3 pt-2 pb-1 flex items-center gap-1.5 hover:bg-slate-800/30 transition-colors cursor-pointer">
-        <span className="text-slate-600">{open ? '├─' : '├─'}</span>
-        <span className={`${colors[color] || 'text-slate-400'} font-semibold tracking-wider text-[10px]`}>{label}</span>
-        <svg className={`w-3 h-3 text-slate-600 ml-auto transition-transform ${open ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        className="w-full px-4 pt-3 pb-2 flex items-center gap-2 hover:bg-white/[0.02] transition-colors cursor-pointer">
+        <span className={`w-1.5 h-1.5 rounded-full ${colors[color] || 'text-slate-400 bg-slate-500/10'}`} />
+        <span className={`${labelColors[color] || 'text-slate-400'} font-semibold text-[11px] uppercase tracking-wider`}>{label}</span>
+        <svg className={`w-3 h-3 text-slate-600 ml-auto transition-transform duration-200 ${open ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>
       </button>
@@ -279,47 +283,49 @@ export function LeftSidebarContent({ newsItems, alerts }) {
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 30000); return () => clearInterval(id); }, []);
 
   const statusMap = {
-    live: { dot: 'bg-emerald-400', text: 'text-emerald-400', label: 'LIVE' },
-    loading: { dot: 'bg-cyan-400 animate-pulse', text: 'text-cyan-400', label: 'SYNC' },
-    stale: { dot: 'bg-amber-400', text: 'text-amber-400', label: 'STALE' },
-    idle: { dot: 'bg-slate-500', text: 'text-slate-500', label: 'IDLE' },
+    live: { dot: 'bg-emerald-400', text: 'text-emerald-400', label: 'Live', bg: 'bg-emerald-500/10' },
+    loading: { dot: 'bg-cyan-400 animate-pulse', text: 'text-cyan-400', label: 'Syncing', bg: 'bg-cyan-500/10' },
+    stale: { dot: 'bg-amber-400', text: 'text-amber-400', label: 'Stale', bg: 'bg-amber-500/10' },
+    idle: { dot: 'bg-slate-500', text: 'text-slate-500', label: 'Idle', bg: 'bg-slate-500/10' },
   };
   const s = statusMap[status] || statusMap.idle;
 
   return (
     <>
       {/* Header */}
-      <div className="px-3 pt-4 pb-3 border-b border-white/[0.06] shrink-0">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <span className="text-slate-600">┌─</span>
-            <span className="text-amber-400 font-semibold tracking-wider">TERMINAL</span>
-          </div>
-          <div className="flex items-center gap-1.5">
+      <div className="px-4 pt-4 pb-3 border-b border-white/[0.06] shrink-0">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-bold text-slate-100 tracking-tight">Markets</h2>
+          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${s.bg} ${s.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${isRefreshing ? 'bg-cyan-400 animate-pulse' : s.dot}`} />
-            <span className={`text-[10px] font-semibold tracking-wider ${isRefreshing ? 'text-cyan-400' : s.text}`}>
-              {isRefreshing ? 'REFRESH' : s.label}
-            </span>
-          </div>
+            {isRefreshing ? 'Refreshing' : s.label}
+          </span>
         </div>
-        <div className="text-[10px] text-slate-500 space-y-0.5">
-          <div><span className="text-slate-600">│ </span>Markets: <span className="text-slate-300">{timeSince(lastFetch)}</span></div>
-          <div><span className="text-slate-600">│ </span>Articles: <span className="text-slate-300">{newsItems?.length || 0}</span></div>
-          <div className="text-slate-600">└──────────────────────────</div>
+        <div className="flex items-center gap-3 text-[11px] text-slate-500">
+          <span>Updated <span className="text-slate-300">{timeSince(lastFetch)}</span></span>
+          <span className="text-slate-700">·</span>
+          <span><span className="text-slate-300">{newsItems?.length || 0}</span> articles</span>
         </div>
         <button onClick={refresh} disabled={isRefreshing}
-          className={`mt-2 w-full text-[10px] text-left transition-colors ${isRefreshing ? 'text-cyan-400 animate-pulse cursor-wait' : 'text-slate-500 hover:text-amber-400 cursor-pointer'}`}>
-          {isRefreshing ? '$ refreshing...' : '$ refresh --now'}
+          className={`mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+            isRefreshing
+              ? 'bg-cyan-500/10 text-cyan-400 animate-pulse cursor-wait'
+              : 'bg-white/[0.05] text-slate-400 hover:bg-white/[0.08] hover:text-slate-200'
+          }`}>
+          <svg className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
         </button>
       </div>
 
       {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto terminal-scroll">
+      <div className="flex-1 overflow-y-auto modern-scroll">
         {/* CRYPTO */}
-        <Section label="CRYPTO" color="amber">
+        <Section label="Crypto" color="amber">
           {crypto.length === 0 ? (
-            <div className="px-3 pb-3 text-[10px] text-slate-600">
-              {status === 'loading' ? '$ fetching prices...' : '$ no data'}
+            <div className="px-3 pb-3 text-[11px] text-slate-500">
+              {status === 'loading' ? 'Fetching prices...' : 'No data available'}
             </div>
           ) : (
             <div className="pb-2">
@@ -334,15 +340,15 @@ export function LeftSidebarContent({ newsItems, alerts }) {
         </Section>
 
         {/* GAS FEES */}
-        <Section label="GAS FEES" color="amber" defaultOpen={false}>
+        <Section label="Gas Fees" color="amber" defaultOpen={false}>
           <GasSection gasPrices={gasPrices} />
         </Section>
 
         {/* AI STOCKS · SENTIMENT */}
-        <Section label="AI STOCKS · SENTIMENT" color="cyan">
+        <Section label="AI Stocks" color="cyan">
           {stocks.length === 0 ? (
-            <div className="px-3 pb-3 text-[10px] text-slate-600">
-              {newsItems?.length > 0 ? '$ no mentions found' : '$ loading news...'}
+            <div className="px-3 pb-3 text-[11px] text-slate-500">
+              {newsItems?.length > 0 ? 'No mentions found' : 'Loading news...'}
             </div>
           ) : (
             <div className="pb-2">
@@ -352,22 +358,22 @@ export function LeftSidebarContent({ newsItems, alerts }) {
         </Section>
 
         {/* TRENDING TOPICS */}
-        <Section label="TRENDING" color="cyan">
+        <Section label="Trending" color="cyan">
           <TrendingSection topics={stats?.topics} />
         </Section>
 
         {/* AI COMPANIES */}
-        <Section label="AI COMPANIES" color="purple">
+        <Section label="AI Companies" color="purple">
           <CompaniesSection companies={stats?.companies} />
         </Section>
 
         {/* SOURCES */}
-        <Section label="SOURCES" color="emerald">
+        <Section label="Sources" color="emerald">
           <SourcesSection sources={stats?.sources} />
         </Section>
 
         {/* ALERTS */}
-        <div className="px-2 py-2">
+        <div className="px-3 py-3">
           <AlertPanel
             alerts={alerts?.alerts || []}
             triggered={alerts?.triggered || []}
@@ -380,7 +386,7 @@ export function LeftSidebarContent({ newsItems, alerts }) {
       </div>
 
       {/* Footer */}
-      <div className="px-3 py-2 border-t border-white/[0.06] text-[9px] text-slate-600 flex items-center justify-between shrink-0">
+      <div className="px-4 py-2.5 border-t border-white/[0.06] text-[10px] text-slate-600 flex items-center justify-between shrink-0">
         <span>{crypto.length + stocks.length} market items</span>
         <span className="text-slate-700">{newsItems?.length || 0} articles</span>
       </div>
@@ -391,7 +397,7 @@ export function LeftSidebarContent({ newsItems, alerts }) {
 // ── Main Left Sidebar (desktop) ──────────────────────────────────────────
 export function LeftSidebar({ newsItems, alerts }) {
   return (
-    <aside style={{position:'fixed',top:0,left:0,width:260,height:'100vh',zIndex:50}} className="hidden lg:flex flex-col border-r border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 font-mono text-[12px] leading-relaxed">
+    <aside style={{position:'fixed',top:0,left:0,width:280,height:'100vh',zIndex:50}} className="hidden lg:flex flex-col border-r border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 text-[12px] leading-relaxed">
       <LeftSidebarContent newsItems={newsItems} alerts={alerts} />
     </aside>
   );
