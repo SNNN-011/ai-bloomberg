@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { readCache, writeCache } from '../utils/cache';
+import { fetchWithRetry } from '../utils/fetch';
 
 const CACHE_KEY = 'ai-bloomberg-market';
 const CACHE_TTL = 10 * 60 * 1000; // 10 min (was 5)
@@ -25,43 +27,7 @@ const STOCK_COMPANIES = [
   { symbol: 'AMD', name: 'AMD', aliases: ['amd', 'ryzen', 'instinct'] },
 ];
 
-function readCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (Date.now() - parsed.ts > CACHE_TTL) return null;
-    return parsed.data;
-  } catch { return null; }
-}
 
-function writeCache(data) {
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch {}
-}
-
-// Exponential backoff retry wrapper
-async function fetchWithRetry(url, opts = {}, maxRetries = 2) {
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      const res = await fetch(url, { ...opts, signal: AbortSignal.timeout(10000) });
-      if (res.status === 429) {
-        // Rate limited — wait with exponential backoff
-        const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
-        if (attempt < maxRetries) {
-          await new Promise(r => setTimeout(r, wait));
-          continue;
-        }
-        throw new Error(`Rate limited (429) after ${maxRetries + 1} attempts`);
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } catch (e) {
-      if (attempt === maxRetries) throw e;
-      const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
-      await new Promise(r => setTimeout(r, wait));
-    }
-  }
-}
 
 // Primary: CoinGecko
 async function fetchFromCoinGecko() {
@@ -144,7 +110,7 @@ export function useMarketData(newsItems = []) {
     setIsRefreshing(true);
 
     if (!force) {
-      const cached = readCache();
+      const cached = readCache(CACHE_KEY, CACHE_TTL);
       if (cached) {
         setCrypto(cached.crypto || []);
         setStatus('live');
@@ -158,7 +124,7 @@ export function useMarketData(newsItems = []) {
       setCrypto(newCrypto);
       setStatus('live');
       setLastFetch(Date.now());
-      writeCache({ crypto: newCrypto });
+      writeCache(CACHE_KEY, { crypto: newCrypto });
     } catch (e) {
       console.warn('[market] crypto fetch failed:', e.message);
       if (crypto.length === 0) setStatus('stale');

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { readCache, writeCache } from '../utils/cache';
 
 const API_URL = 'https://datasets-server.huggingface.co/rows?dataset=open-llm-leaderboard%2Fcontents&config=default&split=train&offset=0&length=500';
 const CACHE_KEY = 'ai-bloomberg-benchmarks-cache';
@@ -36,19 +37,6 @@ function getModelColor(name) {
   return PROVIDER_COLORS.default;
 }
 
-function readCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const { timestamp, data } = JSON.parse(raw);
-    if (Date.now() - timestamp > CACHE_TTL) return null;
-    return data;
-  } catch { return null; }
-}
-
-function writeCache(data) {
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data })); } catch {}
-}
 
 // Parse HTML link to get model name
 function parseModelName(html) {
@@ -126,7 +114,7 @@ export function BenchmarkTracker() {
 
   const fetchBenchmarks = useCallback(async () => {
     // Check cache first
-    const cached = readCache();
+    const cached = readCache(CACHE_KEY, CACHE_TTL);
     if (cached) {
       setData(cached);
       setLoading(false);
@@ -144,7 +132,7 @@ export function BenchmarkTracker() {
       const processed = processLeaderboard(entries);
       if (processed.length === 0) throw new Error('No models in response');
       setData(processed);
-      writeCache(processed);
+      writeCache(CACHE_KEY, processed);
     } catch (err) {
       console.error('Benchmark fetch failed:', err);
       setError(err.message);

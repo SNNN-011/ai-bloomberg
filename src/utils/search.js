@@ -1,6 +1,10 @@
 // Multi-source AI news with rotating queries for dynamic content.
 // Sources: Google News RSS, Hacker News, plus direct RSS from top tech sites.
 
+import { readCache, writeCache } from './cache';
+import { formatRelativeTime } from './date';
+import { stripHtml, hashId } from './text';
+
 const CACHE_KEY = 'ai-bloomberg-news-cache';
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes (was 10)
 
@@ -44,28 +48,7 @@ function classifyCategory(text) {
   return best;
 }
 
-function formatRelativeTime(date) {
-  const diff = Date.now() - date.getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 
-function stripHtml(html) {
-  if (!html) return '';
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  return (tmp.textContent || '').replace(/\s+/g, ' ').trim();
-}
-
-function hashId(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-  return `n_${Math.abs(h)}`;
-}
 
 // ── Source 1: Google News RSS (direct XML via CORS proxy) ─────────────────
 function parseGoogleNewsRss(xmlText) {
@@ -342,20 +325,7 @@ function dedupeAndSort(groupedItems) {
   });
 }
 
-// ── Cache ──────────────────────────────────────────────────────────────────
-function readCache(key) {
-  try {
-    const raw = localStorage.getItem(`${CACHE_KEY}:${key}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (Date.now() - parsed.timestamp > CACHE_TTL_MS) return null;
-    return parsed.data;
-  } catch { return null; }
-}
 
-function writeCache(key, data) {
-  try { localStorage.setItem(`${CACHE_KEY}:${key}`, JSON.stringify({ timestamp: Date.now(), data })); } catch {}
-}
 
 // ── Main export ────────────────────────────────────────────────────────────
 export async function searchAINews(query = '') {
@@ -363,7 +333,8 @@ export async function searchAINews(query = '') {
   const useQuery = query.trim() || getNextQuery();
   const cacheKey = useQuery.toLowerCase().slice(0, 60);
 
-  const cached = readCache(cacheKey);
+  const fullCacheKey = `${CACHE_KEY}:${cacheKey}`;
+  const cached = readCache(fullCacheKey, CACHE_TTL_MS);
   if (cached) return cached;
 
   // Fire all 5 sources in parallel — don't fail if some break
@@ -392,7 +363,7 @@ export async function searchAINews(query = '') {
   const final = dedupeAndSort(grouped).slice(0, 50);
   if (final.length === 0) throw new Error('No results found.');
 
-  writeCache(cacheKey, final);
+  writeCache(fullCacheKey, final);
   return final;
 }
 

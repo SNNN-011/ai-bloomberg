@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { searchAINews } from '../utils/search';
+import { clearCachePrefix } from '../utils/cache';
 
 const NEWS_REFRESH_INTERVAL = 3 * 60 * 1000; // 3 min
 
@@ -38,12 +39,7 @@ export function useNews() {
 
   // Clear stale cache on mount + initial fetch
   useEffect(() => {
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const key = localStorage.key(i);
-        if (key?.startsWith('ai-bloomberg-news-cache')) localStorage.removeItem(key);
-      }
-    } catch {}
+    clearCachePrefix('ai-bloomberg-news-cache');
     fetchNews();
   }, [fetchNews]);
 
