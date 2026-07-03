@@ -19,6 +19,7 @@ import { MainNews } from './components/MainNews';
 import { NewsCard } from './components/NewsCard';
 import { EmptyState } from './components/EmptyState';
 import { MobileDrawer } from './components/MobileDrawer';
+import { HeroSection } from './components/HeroSection';
 
 // Lazy-loaded components (not needed for initial render)
 const NewsDetailModal = lazy(() => import('./components/NewsDetailModal').then(m => ({ default: m.NewsDetailModal })));
@@ -129,6 +130,21 @@ function App() {
 
   const isSpecialView = activeCategory === 'Compare' || activeCategory === 'Benchmarks' || activeCategory === 'Free API Key' || activeCategory === 'HF Models';
 
+  // Hero section: top 3 by relevance, excluded from regular grid
+  const heroIds = useMemo(() => {
+    if (isSpecialView || activeCategory === 'Bookmarks' || displayedNews.length < 4) return new Set();
+    const sorted = [...displayedNews].sort((a, b) => {
+      const scoreA = (a.points || 0) + (a.comments || 0) * 2;
+      const scoreB = (b.points || 0) + (b.comments || 0) * 2;
+      if (scoreA !== scoreB) return scoreB - scoreA;
+      return new Date(b.publishedAt) - new Date(a.publishedAt);
+    });
+    return new Set(sorted.slice(0, 3).map(n => n.id));
+  }, [displayedNews, isSpecialView, activeCategory]);
+
+  const showHero = heroIds.size > 0;
+  const gridNews = showHero ? displayedNews.filter(n => !heroIds.has(n.id)) : displayedNews;
+
   return (
     <>
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors lg:pl-[280px] xl:pr-[340px]">
@@ -228,8 +244,18 @@ function App() {
               </ErrorBoundary>
             )}
 
+            {/* Hero section — top 3 breaking news with large gradient cards */}
+            {!isSpecialView && showHero && (
+              <HeroSection
+                news={displayedNews}
+                onOpen={setSelectedNews}
+                isBookmarked={isBookmarked}
+                toggleBookmark={toggleBookmark}
+              />
+            )}
+
             {/* News cards */}
-            {!isSpecialView && mainNews && (
+            {!isSpecialView && !showHero && mainNews && (
               <MainNews
                 news={mainNews}
                 onOpen={setSelectedNews}
@@ -241,7 +267,7 @@ function App() {
 
             {!isSpecialView && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-2">
-                {restNews.map((item) => (
+                {(showHero ? gridNews : restNews).map((item) => (
                   <NewsCard
                     key={item.id}
                     news={item}
