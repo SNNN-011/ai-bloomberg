@@ -68,7 +68,7 @@ async function fetchCategory(category) {
   const url = ARENA_PAGES[category];
   if (!url) return [];
 
-  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+  const proxyUrl = `https://r.jina.ai/${url}`;
   const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(25000) });
   if (!res.ok) throw new Error(`Arena ${category} HTTP ${res.status}`);
   const text = await res.text();
