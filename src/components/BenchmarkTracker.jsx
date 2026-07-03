@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const API_URL = 'https://open-llm-leaderboard-open-llm-leaderboard.hf.space/api/leaderboard';
+const API_URL = 'https://datasets-server.huggingface.co/rows?dataset=open-llm-leaderboard%2Fcontents&config=default&split=train&offset=0&length=500';
 const CACHE_KEY = 'ai-bloomberg-benchmarks-cache';
 const CACHE_TTL = 30 * 60 * 1000; // 30 min
 
@@ -139,7 +139,9 @@ export function BenchmarkTracker() {
       const res = await fetch(API_URL, { signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const raw = await res.json();
-      const processed = processLeaderboard(raw);
+      // Datasets server returns { rows: [{ row: {...} }, ...] }
+      const entries = Array.isArray(raw) ? raw : (raw.rows || []).map(r => r.row);
+      const processed = processLeaderboard(entries);
       if (processed.length === 0) throw new Error('No models in response');
       setData(processed);
       writeCache(processed);
