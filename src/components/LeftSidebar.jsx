@@ -1,4 +1,6 @@
 import { useMarketData } from '../hooks/useMarketData';
+import { useWeb3Trending } from '../hooks/useWeb3Trending';
+import { Web3TrendingSection } from './Web3Trending';
 import { computeStats } from '../utils/extractData';
 import { AlertPanel } from './AlertPanel';
 import { useMemo, useState, useEffect } from 'react';
@@ -323,6 +325,7 @@ function Section({ label, color, children, defaultOpen = true }) {
  */
 export function LeftSidebarContent({ newsItems, alerts }) {
   const { crypto, stocks, defiTvl, gasPrices, status, lastFetch, isRefreshing, refresh } = useMarketData(newsItems);
+  const { tokens: trendingTokens, protocols: trendingProtocols } = useWeb3Trending();
 
   const stats = useMemo(() => {
     if (!newsItems || newsItems.length === 0) return null;
@@ -387,6 +390,11 @@ export function LeftSidebarContent({ newsItems, alerts }) {
         {/* DEFI TVL */}
         <Section label="DeFi TVL" color="emerald">
           <DeFiTVLSection defiTvl={defiTvl} />
+        </Section>
+
+        {/* WEB3 TRENDING */}
+        <Section label="Web3 Trending" color="amber" defaultOpen={false}>
+          <Web3TrendingSection tokens={trendingTokens} protocols={trendingProtocols} />
         </Section>
 
         {/* GAS FEES */}
