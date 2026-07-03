@@ -1,0 +1,68 @@
+import { useState, useEffect, useCallback } from 'react';
+import { searchAINews } from '../utils/search';
+
+const NEWS_REFRESH_INTERVAL = 3 * 60 * 1000; // 3 min
+
+export function useNews() {
+  const [news, setNews] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
+  const [newsFlash, setNewsFlash] = useState(false);
+  const [refreshCountdown, setRefreshCountdown] = useState(600);
+
+  const fetchNews = useCallback(async (query = '', isAutoRefresh = false) => {
+    if (!isAutoRefresh) setLoading(true);
+    setError(null);
+    try {
+      const results = await searchAINews(query || '');
+      if (!results || results.length === 0) {
+        setError('No articles found. Try a different search.');
+        if (!isAutoRefresh) setNews([]);
+      } else {
+        setNews(results);
+        if (isAutoRefresh) {
+          setNewsFlash(true);
+          setTimeout(() => setNewsFlash(false), 1500);
+        }
+      }
+      setLastUpdated(new Date());
+      setRefreshCountdown(180);
+    } catch (err) {
+      console.error('Search failed:', err);
+      setError(err.message || 'Failed to fetch news. Check your connection and try again.');
+      if (!isAutoRefresh) setNews([]);
+    }
+    if (!isAutoRefresh) setLoading(false);
+  }, []);
+
+  // Clear stale cache on mount + initial fetch
+  useEffect(() => {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key?.startsWith('ai-bloomberg-news-cache')) localStorage.removeItem(key);
+      }
+    } catch {}
+    fetchNews();
+  }, [fetchNews]);
+
+  // Countdown timer
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRefreshCountdown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return {
+    news,
+    loading,
+    error,
+    lastUpdated,
+    newsFlash,
+    refreshCountdown,
+    fetchNews,
+    NEWS_REFRESH_INTERVAL,
+  };
+}

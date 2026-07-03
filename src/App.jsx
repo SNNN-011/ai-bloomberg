@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { searchAINews } from './utils/search';
+import { useState, useEffect, useMemo } from 'react';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useTheme } from './hooks/useTheme';
+import { useNews } from './hooks/useNews';
+import { useSearch } from './hooks/useSearch';
 import { useAlerts } from './hooks/useAlerts';
 import { computeStats, overallSentiment } from './utils/extractData';
 import { NewsDetailModal } from './components/NewsDetailModal';
@@ -25,17 +26,14 @@ import { EmptyState } from './components/EmptyState';
 function App() {
   const { theme, toggleTheme } = useTheme();
   const { bookmarks, toggleBookmark, isBookmarked } = useBookmarks();
-  const [news, setNews] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const {
+    news, loading, error, lastUpdated, newsFlash,
+    refreshCountdown, fetchNews, NEWS_REFRESH_INTERVAL,
+  } = useNews();
+  const { searchQuery, setSearchQuery, handleSearch } = useSearch(fetchNews);
   const [activeCategory, setActiveCategory] = useState('All');
-  const [lastUpdated, setLastUpdated] = useState(new Date());
   const [selectedNews, setSelectedNews] = useState(null);
-  const [newsFlash, setNewsFlash] = useState(false);
-  const [refreshCountdown, setRefreshCountdown] = useState(600);
 
-  const NEWS_REFRESH_INTERVAL = 3 * 60 * 1000; // 3 min (was 10)
   const alerts = useAlerts(news);
 
   // MarketSidebar handles its own data internally
@@ -57,42 +55,7 @@ function App() {
     return stats.ticker;
   }, [stats]);
 
-  const fetchNews = useCallback(async (query = '', isAutoRefresh = false) => {
-    if (!isAutoRefresh) setLoading(true);
-    setError(null);
-    try {
-      const results = await searchAINews(query || '');
-      if (!results || results.length === 0) {
-        setError('No articles found. Try a different search.');
-        if (!isAutoRefresh) setNews([]);
-      } else {
-        setNews(results);
-        if (isAutoRefresh) {
-          setNewsFlash(true);
-          setTimeout(() => setNewsFlash(false), 1500);
-        }
-      }
-      setLastUpdated(new Date());
-      setRefreshCountdown(180);
-    } catch (err) {
-      console.error('Search failed:', err);
-      setError(err.message || 'Failed to fetch news. Check your connection and try again.');
-      if (!isAutoRefresh) setNews([]);
-    }
-    if (!isAutoRefresh) setLoading(false);
-  }, []);
-
-  // Clear stale cache on mount + initial fetch
-  useEffect(() => {
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const key = localStorage.key(i);
-        if (key?.startsWith('ai-bloomberg-news-cache')) localStorage.removeItem(key);
-      }
-    } catch {}
-    fetchNews();
-  }, [fetchNews]);
-
+  // Auto-refresh — category-aware (stays in App since it depends on activeCategory)
   useEffect(() => {
     const interval = setInterval(() => {
       if (activeCategory === 'All' || activeCategory === 'Compare' || activeCategory === 'Benchmarks' || activeCategory === 'Free API Key') {
@@ -100,16 +63,7 @@ function App() {
       }
     }, NEWS_REFRESH_INTERVAL);
     return () => clearInterval(interval);
-  }, [fetchNews, searchQuery, activeCategory]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setRefreshCountdown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const handleSearch = () => fetchNews(searchQuery);
+  }, [fetchNews, searchQuery, activeCategory, NEWS_REFRESH_INTERVAL]);
 
   let displayedNews;
   if (activeCategory === 'Bookmarks') {
