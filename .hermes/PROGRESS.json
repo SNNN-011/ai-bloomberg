@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "started_at": "2026-07-03T00:00:00Z",
+  "current_phase": 1,
+  "current_task": 0,
+  "total_completed": 1,
+  "total_failed": 0,
+  "tasks": [
+    {
+      "id": "p1-fix-nitter",
+      "phase": 1,
+      "desc": "Replace dead Nitter source: add MIT Tech Review, TechCrunch AI, The Verge AI, Ars Technica RSS feeds. Remove all nitter.net references from search.js and FreeAPIKey.jsx.",
+      "files": [
+        "src/utils/search.js",
+        "src/components/FreeAPIKey.jsx"
+      ],
+      "status": "coded",
+      "review": null,
+      "log": [
+        {
+          "timestamp": "2026-07-03T11:07:57.164Z",
+          "action": "coded",
+          "summary": "Replaced dead Nitter/X source with Tier 2 tech RSS feeds (MIT Tech Review, TechCrunch, The Verge, Ars Technica). Added AI-relevance filtering. Updated FreeAPIKey.jsx to use HN Algolia + RSS feeds instead of Nitter."
+        }
+      ]
+    },
+    {
+      "id": "p1-fix-arxiv",
+      "phase": 1,
+      "desc": "ArXiv: bypass rss2json proxy, call export.arxiv.org/api/query directly in search.js fetchArxivAI(). Parse Atom XML response natively.",
+      "files": [
+        "src/utils/search.js"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p1-fix-reddit",
+      "phase": 1,
+      "desc": "Reddit: replace rss2json proxy with direct reddit.com/r/{sub}/hot.json API. Add proper User-Agent header. Parse JSON response instead of RSS.",
+      "files": [
+        "src/utils/search.js"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p1-fix-arena",
+      "phase": 1,
+      "desc": "Arena.ai: replace allorigins.win CORS proxy with r.jina.ai (same pattern as github.js). Parse the rendered markdown properly.",
+      "files": [
+        "src/hooks/useArenaLeaderboard.js"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p1-fix-benchmarks",
+      "phase": 1,
+      "desc": "BenchmarkTracker: replace hardcoded BENCHMARKS array with live data from HuggingFace Open LLM Leaderboard API (https://huggingface.co/api/spaces/open-llm-leaderboard/open_llm_leaderboard). Add loading/error states.",
+      "files": [
+        "src/components/BenchmarkTracker.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p1-fix-coingecko",
+      "phase": 1,
+      "desc": "CoinGecko: add retry with exponential backoff, increase cache TTL to 10min, add fallback to CoinCap API if CoinGecko fails. Handle 429 rate limit gracefully.",
+      "files": [
+        "src/hooks/useMarketData.js"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p1-add-google-news-direct",
+      "phase": 1,
+      "desc": "Google News: add newsdata.io as primary source (free tier, 200 req/day), fallback to current rss2json approach. Better source attribution.",
+      "files": [
+        "src/utils/search.js"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p2-extract-app-components",
+      "phase": 2,
+      "desc": "Extract inline components from App.jsx into separate files: Header.jsx, Ticker.jsx, SearchBar.jsx, CategoryTabs.jsx, Stats.jsx, BookmarkButton.jsx, NewsCard.jsx, MainNews.jsx, EmptyState.jsx. App.jsx should only have the main App function.",
+      "files": [
+        "src/App.jsx",
+        "src/components/Header.jsx",
+        "src/components/Ticker.jsx",
+        "src/components/SearchBar.jsx",
+        "src/components/CategoryTabs.jsx",
+        "src/components/Stats.jsx",
+        "src/components/BookmarkButton.jsx",
+        "src/components/NewsCard.jsx",
+        "src/components/MainNews.jsx",
+        "src/components/EmptyState.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p2-extract-shared-utils",
+      "phase": 2,
+      "desc": "Extract duplicated utilities into shared modules: src/lib/formatPrice.js, src/lib/formatChange.js, src/lib/stripHtml.js, src/lib/hashId.js, src/lib/timeSince.js, src/lib/statusStyles.js. Update all imports in LeftSidebar, MarketSidebar, TrendingTerminal, search.js, FreeAPIKey.jsx.",
+      "files": [
+        "src/lib/",
+        "src/components/LeftSidebar.jsx",
+        "src/components/MarketSidebar.jsx",
+        "src/components/TrendingTerminal.jsx",
+        "src/utils/search.js",
+        "src/components/FreeAPIKey.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p2-add-error-boundaries",
+      "phase": 2,
+      "desc": "Create ErrorBoundary component. Wrap each major section (Header, Sidebar, News area, Model Comparison, Benchmark Tracker) with error boundaries. Show fallback UI on crash instead of blank page.",
+      "files": [
+        "src/components/ErrorBoundary.jsx",
+        "src/App.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p2-add-lazy-loading",
+      "phase": 2,
+      "desc": "Add React.lazy + Suspense for heavy tab components: ModelComparison, BenchmarkTracker, HFTrendingModels, FreeAPIKey, TrendingTerminal. Only load when their tab is active.",
+      "files": [
+        "src/App.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p3-debounce-search",
+      "phase": 3,
+      "desc": "Add 300ms debounce to search input. Create useDebounce hook. Auto-search on debounced value change instead of requiring Enter/click.",
+      "files": [
+        "src/hooks/useDebounce.js",
+        "src/components/SearchBar.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p3-consolidate-timers",
+      "phase": 3,
+      "desc": "Create a single useMasterTimer hook that replaces the 5 separate setInterval calls (news refresh, market refresh, trending poll, countdown tick, sidebar tick). Use a single 1-second interval with modular arithmetic to trigger sub-timers at their respective intervals.",
+      "files": [
+        "src/hooks/useMasterTimer.js",
+        "src/App.jsx",
+        "src/components/LeftSidebar.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p3-virtualize-lists",
+      "phase": 3,
+      "desc": "Add list virtualization for long news lists (50+ items). Use a simple IntersectionObserver-based infinite scroll (no external dep). Show first 20, load more on scroll.",
+      "files": [
+        "src/hooks/useInfiniteScroll.js",
+        "src/App.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p4-skeleton-loading",
+      "phase": 4,
+      "desc": "Replace spinner loading states with skeleton/shimmer placeholders for news cards, market rows, and sidebar sections. Create reusable Skeleton component with pulse animation.",
+      "files": [
+        "src/components/Skeleton.jsx",
+        "src/App.jsx",
+        "src/components/LeftSidebar.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p4-mobile-nav",
+      "phase": 4,
+      "desc": "Add mobile bottom navigation bar (visible <lg). Tabs: News, Compare, Benchmarks, Markets, More. Slide-up drawer for sidebar content on mobile. Fix: sidebars currently hidden on mobile with no alternative.",
+      "files": [
+        "src/components/MobileNav.jsx",
+        "src/App.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p4-stagger-animations",
+      "phase": 4,
+      "desc": "Add staggered entrance animations for news cards (each card delays 50ms). Add smooth page transitions between category tabs. Add hover micro-interactions on cards (subtle lift + glow).",
+      "files": [
+        "src/index.css",
+        "src/App.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p4-source-badges",
+      "phase": 4,
+      "desc": "Add source credibility badges next to each article: Tier 1 (green 'Direct API'), Tier 2 (blue 'Verified RSS'), Tier 3 (yellow 'Third-party'). Define source tiers in a config. Show badge in news cards.",
+      "files": [
+        "src/lib/sourceTiers.js",
+        "src/components/NewsCard.jsx",
+        "src/components/MainNews.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p5-notifications",
+      "phase": 5,
+      "desc": "Add browser Notification API integration. When new articles arrive with high sentiment score (>0.5) from Tier 1 sources, show browser notification. Add notification toggle in header. Respect user permission.",
+      "files": [
+        "src/hooks/useNotifications.js",
+        "src/components/Header.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p5-reader-mode",
+      "phase": 5,
+      "desc": "Enhance NewsDetailModal with a reader mode: extract article content via r.jina.ai proxy, render as clean readable text with typography. Add 'Read Original' button. Add estimated read time.",
+      "files": [
+        "src/components/NewsDetailModal.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p5-analytics-charts",
+      "phase": 5,
+      "desc": "Add analytics dashboard tab: sentiment trend over time (line chart), top mentioned companies (bar chart), source distribution (donut chart). Use lightweight SVG charts (no chart library dep).",
+      "files": [
+        "src/components/AnalyticsDashboard.jsx",
+        "src/components/charts/LineChart.jsx",
+        "src/components/charts/BarChart.jsx",
+        "src/components/charts/DonutChart.jsx"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    },
+    {
+      "id": "p5-pwa-support",
+      "phase": 5,
+      "desc": "Add PWA support: create manifest.json, service worker for offline caching (cache-first for static assets, network-first for API). Add install prompt. Add app icons.",
+      "files": [
+        "public/manifest.json",
+        "public/sw.js",
+        "index.html",
+        "src/hooks/usePWA.js"
+      ],
+      "status": "pending",
+      "review": null,
+      "log": []
+    }
+  ],
+  "reviews": [],
+  "compress_log": []
+}
