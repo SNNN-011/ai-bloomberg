@@ -3,7 +3,7 @@ import { memo } from 'react';
 const CATEGORIES = [
   'All', 'Models', 'Companies', 'Research', 'Tools', 'Policy',
   'Web3', 'AI Agents', 'DeFi',
-  'Bookmarks', 'Compare', 'Benchmarks', 'Free API Key', 'HF Models',
+  'Bookmarks', 'Compare', 'Benchmarks', 'Free API Key', 'HF Models', 'Agent Tracker',
 ];
 
 // Inline SVG icons for categories (16x16, currentColor)
@@ -72,6 +72,16 @@ const CATEGORY_ICONS = {
       <path d="M6.5 5.5C6.5 4.7 7.2 4 8 4s1.5.7 1.5 1.5c0 1.5-3 .5-3 2.5s1.5 2 3 2 1.5-.7 1.5-1.5" />
       <line x1="8" y1="3" x2="8" y2="4.5" />
       <line x1="8" y1="11.5" x2="8" y2="13" />
+    </svg>
+  ),
+  'Agent Tracker': (
+    <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="3" y="5" width="10" height="8" rx="2" />
+      <circle cx="6" cy="9" r="1" fill="currentColor" />
+      <circle cx="10" cy="9" r="1" fill="currentColor" />
+      <path d="M5 3V1M11 3V1" />
+      <line x1="1" y1="5" x2="3" y2="5" />
+      <line x1="13" y1="5" x2="15" y2="5" />
     </svg>
   ),
 };

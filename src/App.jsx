@@ -27,6 +27,7 @@ const ModelComparison = lazy(() => import('./components/ModelComparison').then(m
 const FreeAPIKey = lazy(() => import('./components/FreeAPIKey').then(m => ({ default: m.FreeAPIKey })));
 const HFTrendingModels = lazy(() => import('./components/HFTrendingModels').then(m => ({ default: m.HFTrendingModels })));
 const BenchmarkTracker = lazy(() => import('./components/BenchmarkTracker').then(m => ({ default: m.BenchmarkTracker })));
+const AgentTracker = lazy(() => import('./components/AgentTracker').then(m => ({ default: m.AgentTracker })));
 
 function LazyFallback() {
   return (
@@ -127,7 +128,7 @@ function App() {
   const mainNews = displayedNews[0];
   const restNews = displayedNews.slice(1);
 
-  const isSpecialView = activeCategory === 'Compare' || activeCategory === 'Benchmarks' || activeCategory === 'Free API Key' || activeCategory === 'HF Models';
+  const isSpecialView = activeCategory === 'Compare' || activeCategory === 'Benchmarks' || activeCategory === 'Free API Key' || activeCategory === 'HF Models' || activeCategory === 'Agent Tracker';
 
   // Hero section: top 3 by relevance, excluded from regular grid
   const heroIds = useMemo(() => {
@@ -239,6 +240,15 @@ function App() {
               <ErrorBoundary name="HF Models">
                 <Suspense fallback={<LazyFallback />}>
                   <HFTrendingModels />
+                </Suspense>
+              </ErrorBoundary>
+            )}
+
+            {/* Agent Tracker view */}
+            {activeCategory === 'Agent Tracker' && (
+              <ErrorBoundary name="Agent Tracker">
+                <Suspense fallback={<LazyFallback />}>
+                  <AgentTracker />
                 </Suspense>
               </ErrorBoundary>
             )}
