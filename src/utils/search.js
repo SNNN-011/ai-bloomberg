@@ -104,34 +104,42 @@ async function fetchHackerNews(query) {
   }).filter(n => n.title && n.url);
 }
 
-// ── Source 3: Reddit r/artificial + r/MachineLearning (RSS) ────────────────
+// ── Source 3: Reddit r/artificial + r/MachineLearning (direct JSON API) ───
 async function fetchRedditAI() {
   const subs = ['artificial', 'MachineLearning', 'LocalLLaMA', 'singularity'];
   const sub = subs[Math.floor(Math.random() * subs.length)];
-  const rssUrl = `https://www.reddit.com/r/${sub}/hot.rss?limit=20`;
-  const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-  const res = await fetch(apiUrl, { signal: AbortSignal.timeout(12000) });
+  const url = `https://www.reddit.com/r/${sub}/hot.json?limit=20&raw_json=1`;
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(12000),
+    headers: { 'User-Agent': 'AI-Bloomberg/1.0 (news dashboard; +https://github.com/ai-bloomberg)' },
+  });
   if (!res.ok) throw new Error(`Reddit HTTP ${res.status}`);
-  const data = await res.json();
-  if (data.status !== 'ok') throw new Error(`rss2json reddit: ${data.message}`);
-  return (data.items || []).slice(0, 20).map(item => {
-    const title = (item.title || '').trim();
-    const link = item.link || '';
-    const pubDate = item.pubDate || '';
-    const descRaw = item.description || item.content || '';
-    const summary = stripHtml(descRaw).slice(0, 280);
-    const date = pubDate ? new Date(pubDate) : new Date();
-    return {
-      id: hashId(`reddit_${link}`),
-      title,
-      summary: summary || title,
-      source: `r/${sub}`,
-      url: link,
-      publishedAt: date.toISOString(),
-      time: formatRelativeTime(date),
-      category: classifyCategory(title),
-    };
-  }).filter(n => n.title && n.url && !n.title.startsWith('[META]'));
+  const json = await res.json();
+  const children = json?.data?.children || [];
+  return children
+    .map(child => {
+      const d = child.data || {};
+      const title = (d.title || '').trim();
+      const link = d.url || `https://www.reddit.com${d.permalink}`;
+      const selftext = d.selftext || '';
+      const summary = stripHtml(selftext).slice(0, 280) || title;
+      const date = d.created_utc ? new Date(d.created_utc * 1000) : new Date();
+      const score = d.score || 0;
+      const comments = d.num_comments || 0;
+      return {
+        id: hashId(`reddit_${d.permalink || link}`),
+        title,
+        summary: score > 0 ? `${summary} [${score}↑ ${comments}💬]` : summary,
+        source: `r/${d.subreddit || sub}`,
+        url: link,
+        publishedAt: date.toISOString(),
+        time: formatRelativeTime(date),
+        category: classifyCategory(title),
+        points: score,
+        comments,
+      };
+    })
+    .filter(n => n.title && n.url && !n.title.startsWith('[META]'));
 }
 
 // ── Source 4: Tier 2 Tech RSS Feeds ───────────────────────────────────────
