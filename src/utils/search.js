@@ -81,6 +81,7 @@ function parseGoogleNewsRss(xmlText) {
       title,
       summary: summary || title,
       source,
+      feed: 'Google News',
       url: link,
       publishedAt: date.toISOString(),
       time: formatRelativeTime(date),
@@ -110,7 +111,7 @@ async function fetchHackerNews(query) {
     const date = hit.created_at ? new Date(hit.created_at) : new Date();
     const pts = hit.points || 0, cmts = hit.num_comments || 0;
     const summary = `${pts} points, ${cmts} comments on HN. ${hit.story_text ? stripHtml(hit.story_text).slice(0, 200) : ''}`.trim();
-    return { id: hashId(`hn_${hit.objectID}`), title, summary, source: 'Hacker News', url: link, publishedAt: date.toISOString(), time: formatRelativeTime(date), category: classifyCategory(`${title} ${summary}`), points: pts, comments: cmts };
+    return { id: hashId(`hn_${hit.objectID}`), title, summary, source: 'Hacker News', feed: 'Hacker News', url: link, publishedAt: date.toISOString(), time: formatRelativeTime(date), category: classifyCategory(`${title} ${summary}`), points: pts, comments: cmts };
   }).filter(n => n.title && n.url);
 }
 
@@ -138,6 +139,7 @@ async function fetchRedditAI() {
         title,
         summary: score > 0 ? `${summary} [${score}↑ ${comments}💬]` : summary,
         source: `r/${d.subreddit || sub}`,
+        feed: 'Reddit',
         url: link,
         publishedAt: date.toISOString(),
         time: formatRelativeTime(date),
@@ -192,6 +194,7 @@ async function fetchTechRSS() {
           title: title.slice(0, 200),
           summary: summary || title,
           source: feed.name,
+          feed: feed.name,
           url: link,
           publishedAt: date.toISOString(),
           time: formatRelativeTime(date),
@@ -255,6 +258,7 @@ function parseArxivAtom(xmlText) {
       title,
       summary: summary ? (authorStr ? `${summary} [${authorStr}]` : summary) : title,
       source: 'arXiv',
+      feed: 'arXiv',
       url: link,
       publishedAt: date.toISOString(),
       time: formatRelativeTime(date),
@@ -303,6 +307,7 @@ function parseWeb3Rss(xmlText, sourceName) {
       title,
       summary: summary || title,
       source: sourceName,
+      feed: sourceName,
       url: link,
       publishedAt: date.toISOString(),
       time: formatRelativeTime(date),

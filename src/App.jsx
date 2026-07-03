@@ -90,7 +90,13 @@ function App() {
   }
   if (filters.sources && filters.sources.length > 0 && activeCategory !== 'Bookmarks') {
     const sourceSet = new Set(filters.sources);
-    displayedNews = displayedNews.filter(n => n.source && sourceSet.has(n.source));
+    displayedNews = displayedNews.filter(n => {
+      // Direct source name match
+      if (n.source && sourceSet.has(n.source)) return true;
+      // Feed-level match (for sources like 'Google News', 'Reddit' where display name ≠ feed)
+      if (n.feed && sourceSet.has(n.feed)) return true;
+      return false;
+    });
   }
   if (filters.timeRange && filters.timeRange !== 'all' && activeCategory !== 'Bookmarks') {
     const now = Date.now();
@@ -112,8 +118,11 @@ function App() {
       if (scoreA !== scoreB) return scoreB - scoreA;
       return new Date(b.publishedAt) - new Date(a.publishedAt);
     });
+  } else {
+    // 'newest' (default): sort by date descending — dedupeAndSort interleaves randomly,
+    // so explicit sort is needed to honor the "Newest" filter option
+    displayedNews = [...displayedNews].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
   }
-  // 'newest' is the default sort (no re-sort needed)
 
   const mainNews = displayedNews[0];
   const restNews = displayedNews.slice(1);
