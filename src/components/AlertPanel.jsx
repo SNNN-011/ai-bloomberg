@@ -66,8 +66,8 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
                 <button onClick={clearTriggered} className="text-[10px] text-slate-500 hover:text-red-500 transition-colors">Clear</button>
               </div>
               <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                {triggered.slice(0, 5).map((t, i) => (
-                  <div key={i} className="flex items-start gap-2 p-2 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/30 rounded-md">
+                {triggered.slice(0, 5).map((t) => (
+                  <div key={t.triggerKey || t.id || t.title} className="flex items-start gap-2 p-2 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/30 rounded-md">
                     <span className="text-[10px] text-red-500 font-bold shrink-0">⚡</span>
                     <div className="min-w-0">
                       <p className="text-[11px] text-slate-700 dark:text-slate-300 truncate">{t.title}</p>
