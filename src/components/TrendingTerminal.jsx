@@ -135,6 +135,11 @@ export function TrendingContent({ onPoll, onRepoClick }) {
                               NEW
                             </span>
                           )}
+                          {entry.repo.aiScore > 0 && (
+                            <span className="shrink-0 px-1.5 py-0.5 text-[9px] font-bold text-violet-400 bg-violet-500/15 rounded">
+                              🤖 AI
+                            </span>
+                          )}
                           <a
                             href={entry.repo.url}
                             target="_blank"

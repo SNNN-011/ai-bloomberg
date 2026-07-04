@@ -6,6 +6,47 @@ const STORAGE_KEY = 'ai-bloomberg-trending';
 const POLL_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
 const TICK_MS = 1000;
 
+// --- AI keyword scoring ---
+const AI_KEYWORDS_HIGH = new Set([
+  'ai-agent', 'llm', 'langchain', 'autogen', 'crewai', 'openai', 'anthropic',
+  'gemini', 'claude', 'gpt', 'agent', 'rag', 'vector', 'embedding', 'fine-tune',
+  'fine-tuning', 'inference', 'transformer', 'diffusion', 'copilot', 'chatbot',
+  'foundation-model', 'multimodal', 'prompt', 'agentic',
+]);
+
+const AI_KEYWORDS_MED = new Set([
+  'machine-learning', 'deep-learning', 'neural', 'nlp', 'cv', 'robotics', 'mlops',
+  'pytorch', 'tensorflow', 'torch', 'model', 'training', 'dataset',
+  'huggingface', 'semantic', 'tokenizer', 'reinforcement',
+]);
+
+export function scoreRepo(repo) {
+  const hay = [
+    repo.fullName || '',
+    repo.description || '',
+    ...(repo.topics || []),
+  ].join(' ').toLowerCase();
+
+  let score = 0;
+  for (const kw of AI_KEYWORDS_HIGH) {
+    if (hay.includes(kw)) score += 2;
+  }
+  for (const kw of AI_KEYWORDS_MED) {
+    if (hay.includes(kw)) score += 1;
+  }
+  return score;
+}
+
+function sortWithAIPriority(repos) {
+  return repos
+    .map((r) => ({ ...r, aiScore: scoreRepo(r) }))
+    .sort((a, b) => {
+      // AI repos first (score > 0), then by score desc, then by stars desc
+      if ((a.aiScore > 0) !== (b.aiScore > 0)) return a.aiScore > 0 ? -1 : 1;
+      if (a.aiScore !== b.aiScore) return b.aiScore - a.aiScore;
+      return (b.stars || 0) - (a.stars || 0);
+    });
+}
 
 function loadPersisted() {
   try {
@@ -45,11 +86,12 @@ function reconcile(prevRepos, prevHistory, incoming) {
   const prevIds = new Set(prevRepos.map((r) => r.id));
   const now = Date.now();
 
-  const merged = incoming.map((r) => {
+  const merged = sortWithAIPriority(incoming).map((r) => {
     const wasPresent = prevIds.has(r.id);
     return {
       ...r,
       isNew: !wasPresent,
+      aiScore: r.aiScore ?? 0,
       detectedAt: wasPresent
         ? (prevRepos.find((p) => p.id === r.id)?.detectedAt ?? now)
         : now,

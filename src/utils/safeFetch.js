@@ -7,7 +7,7 @@
  * 1. URL must be HTTPS (exception: localhost/127.0.0.1 for dev)
  * 2. Hostname must be in the ALLOWED_HOSTS set
  * 3. Credentials are omitted for all external requests
- * 4. Redirects are blocked (redirect: 'error') — callers handle proxy chains explicitly
+ * 4. Redirects are followed (redirect: 'follow') — safe in browser context where SSRF is not possible
  */
 
 // ── Hostname Allowlist ─────────────────────────────────────────────────
