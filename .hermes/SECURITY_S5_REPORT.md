@@ -1,15 +1,15 @@
 # Security S5 Report — AI Bloomberg
 
-**Date**: 2026-07-05
-**Commit**: `7ea1677`
-**Build**: 139.68kB app + 189.63kB vendor
+**Date**: 2026-07-05 (updated 2026-07-04)
+**Commits**: `7ea1677` (initial), `fe95d70` (wiring + bugfix)
+**Build**: 142.07kB app + 189.63kB vendor
 **Lint**: 0 errors, 0 warnings
 
 ---
 
 ## S5-1: Rate Limiter ✅
 
-**File**: `src/utils/rateLimit.js` (new, 4.7kB)
+**File**: `src/utils/rateLimit.js` (new, 4.6kB)
 
 Token bucket algorithm with per-domain configuration:
 
@@ -23,11 +23,22 @@ Token bucket algorithm with per-domain configuration:
 | `datasets-server.huggingface.co` | 10 | 10 | HF leaderboards |
 | `hn.algolia.com` | 20 | 20 | HN search (generous) |
 | `export.arxiv.org` | 5 | 3 | ArXiv (strict) |
-| All others | 15 | 15 | Default |
+| All others | 15 | 15 | Default (passthrough for unlisted) |
 
 **Design**: Token bucket (maxTokens = burst capacity, refillRate = sustained rate). Excess requests queued (not dropped), processed as tokens refill. Wraps `safeFetch` for URL validation. Exports `rateLimitedFetch(url, opts)` and `getRateLimitStats()`.
 
-**Note**: Created but NOT yet wired into consumer hooks (useMarketData, useGithubTrending, etc.) — those still use `safeFetch` directly. Wiring is a follow-up task.
+### Bug fix (fe95d70)
+`getBucket()` returned the Map itself instead of the bucket entry — caused `bucket.get(hostname)` pattern to work by accident but was semantically wrong and would crash `getRateLimitStats()`. Fixed: returns `buckets.get(hostname)` directly. All 5 call sites updated.
+
+### Wiring (fe95d70)
+Rate limiter now ACTIVE across the entire fetch layer:
+- **`fetchWithRetry()`** → uses `rateLimitedFetch()` instead of raw `fetch()` — all JSON API calls rate-limited
+- **`fetchWithTimeout()`** → uses `rateLimitedFetch()` — all response-object fetches rate-limited
+- **`fetchViaReadableProxy()`** → uses `rateLimitedFetch()` for r.jina.ai
+- **`useMarketData.js`** → gas RPC + Polygon gas station use `safeFetch()` (validate URL)
+- **`youtube.js`** → Piped/Invidious/Jina all use `safeFetch()` (validate URL)
+
+**Zero raw `fetch()` calls remain** outside `safeFetch.js` leaf — full S3 + S5 coverage.
 
 ---
 
@@ -38,7 +49,7 @@ Token bucket algorithm with per-domain configuration:
 
 Added 3 new ErrorBoundary wrappers:
 - `<ErrorBoundary name="News Detail">` — wraps NewsDetailModal
-- `<ErrorBoundary name="Repo Summary">` — wraps RepoSummaryModal  
+- `<ErrorBoundary name="Repo Summary">` — wraps RepoSummaryModal
 - `<ErrorBoundary name="YouTube Player">` — wraps YouTubePlayer
 
 **Total protected widgets** (12):
@@ -61,7 +72,7 @@ Each shows friendly fallback UI (red-tinted card with error message + retry butt
 
 ## S5-3: SECURITY.md ✅
 
-**File**: `SECURITY.md` (new, 7.3kB)
+**File**: `SECURITY.md` (7.3kB)
 
 Contents:
 - **External API sources**: 4 trust tiers, 45+ domains documented
@@ -74,9 +85,12 @@ Contents:
 
 ## Files Changed
 
-| File | Action | Lines |
-|------|--------|-------|
-| `src/utils/rateLimit.js` | Created | +149 |
-| `src/App.jsx` | Modified | +6 (3 ErrorBoundary wrappers) |
-| `SECURITY.md` | Created | +208 |
-| `.hermes/PROGRESS.json` | Modified | S5 tasks → done |
+| File | Action | Commit |
+|------|--------|--------|
+| `src/utils/rateLimit.js` | Created + bugfix | 7ea1677, fe95d70 |
+| `src/utils/fetch.js` | Modified (rateLimitedFetch wired) | fe95d70 |
+| `src/hooks/useMarketData.js` | Modified (safeFetch wired) | fe95d70 |
+| `src/utils/youtube.js` | Modified (safeFetch wired) | fe95d70 |
+| `src/App.jsx` | Modified (3 ErrorBoundary wrappers) | 7ea1677 |
+| `src/components/ErrorBoundary.jsx` | Existing | 7ea1677 |
+| `SECURITY.md` | Created | 7ea1677 |
