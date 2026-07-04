@@ -160,6 +160,8 @@ function App() {
         onTrendingToggle={() => setTrendingOpen(true)}
         triggeredCount={alerts.triggered.length}
         onAlertToggle={() => setSidebarOpen(true)}
+        ytEnabled={ytPlayer.enabled}
+        onYtToggle={ytPlayer.toggleEnabled}
       />
       <ErrorBoundary name="Ticker">
         <Ticker items={tickerItems} status={tickerStatus} lastUpdate={tickerLastUpdate} />
