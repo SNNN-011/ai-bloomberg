@@ -4,22 +4,10 @@ import { Web3TrendingSection } from './Web3Trending';
 import { computeStats } from '../utils/extractData';
 import { AlertPanel } from './AlertPanel';
 import { useMemo, useState, useEffect } from 'react';
+import { formatChange, formatTVL, formatPrice } from '../utils/formatters';
 
 // ── Formatters ──────────────────────────────────────────────────────────────
-function formatPrice(n) {
-  if (!n) return '$0';
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`;
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1) return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  if (n >= 0.001) return `$${n.toFixed(4)}`;
-  return `$${n.toFixed(6)}`;
-}
 
-function formatChange(pct) {
-  if (pct === undefined || pct === null) return '--';
-  return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
-}
 
 function timeSince(ts) {
   if (!ts) return '--:--';
@@ -193,13 +181,7 @@ function SourcesSection({ sources }) {
 }
 
 // ── DeFi TVL by Chain ──────────────────────────────────────────────────────
-function formatTVL(n) {
-  if (!n) return '$0';
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`;
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(0)}M`;
-  return `$${(n / 1e3).toFixed(0)}K`;
-}
+
 
 const CHAIN_COLORS = {
   'Ethereum': 'from-blue-500 to-indigo-500',

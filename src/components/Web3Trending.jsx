@@ -3,19 +3,9 @@
  * Used inside LeftSidebar as collapsible sections.
  */
 import React from 'react';
+import { formatChange, formatTVL } from '../utils/formatters';
 
-function formatTVL(n) {
-  if (!n) return '$0';
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`;
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(0)}M`;
-  return `$${(n / 1e3).toFixed(0)}K`;
-}
 
-function formatChange(pct) {
-  if (pct === undefined || pct === null) return '--';
-  return `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
-}
 
 /** Trending Tokens — from CoinGecko search/trending. */
 const TrendingTokensList = React.memo(function TrendingTokensList({ tokens }) {

@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { formatStars } from '../utils/formatters';
 import { fetchViaReadableProxy } from '../utils/fetch';
 
 /**
@@ -223,12 +224,7 @@ async function fetchReadme(owner, name) {
   }
 }
 
-function formatStars(n) {
-  if (!n) return '0';
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
-  return String(n);
-}
+
 
 export function RepoSummaryModal({ repo, onClose }) {
   const [readme, setReadme] = useState('');
