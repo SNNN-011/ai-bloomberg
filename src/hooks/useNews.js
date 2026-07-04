@@ -64,6 +64,13 @@ export function useNews() {
     return () => clearInterval(timer);
   }, []);
 
+  // Auto-refresh when countdown hits 0
+  useEffect(() => {
+    if (refreshCountdown === 0) {
+      fetchNews('', true);
+    }
+  }, [refreshCountdown, fetchNews]);
+
   return {
     news,
     loading,

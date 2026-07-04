@@ -114,12 +114,16 @@ export function useAgentTracker() {
   const [lastFetch, setLastFetch] = useState(() => loadCache()?.lastFetch ?? null);
 
   const agentsRef = useRef(agents);
+  const mountedRef = useRef(true);
   useEffect(() => { agentsRef.current = agents; }, [agents]);
+  useEffect(() => () => { mountedRef.current = false; }, []);
 
   const poll = useCallback(async () => {
+    if (!mountedRef.current) return;
     setStatus('loading');
     try {
       const data = await fetchAllAgents();
+      if (!mountedRef.current) return;
       if (data.length === 0) throw new Error('No repos fetched');
       setAgents(data);
       setLastFetch(Date.now());
@@ -127,7 +131,7 @@ export function useAgentTracker() {
       saveCache({ agents: data, lastFetch: Date.now() });
     } catch (e) {
       console.warn('[agent-tracker] poll failed:', e.message);
-      setStatus(agentsRef.current.length > 0 ? 'stale' : 'idle');
+      if (mountedRef.current) setStatus(agentsRef.current.length > 0 ? 'stale' : 'idle');
     }
   }, []);
 

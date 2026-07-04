@@ -81,6 +81,7 @@ export function useGithubTrending() {
 
   const reposRef = useRef(repos);
   const historyRef = useRef(history);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
     reposRef.current = repos;
@@ -90,10 +91,14 @@ export function useGithubTrending() {
     historyRef.current = history;
   }, [history]);
 
+  useEffect(() => () => { mountedRef.current = false; }, []);
+
   const poll = useCallback(async () => {
+    if (!mountedRef.current) return;
     setStatus('loading');
     try {
       const incoming = await fetchTrending();
+      if (!mountedRef.current) return;
       if (!incoming || incoming.length === 0) throw new Error('empty result');
 
       const next = reconcile(reposRef.current, historyRef.current, incoming);
@@ -104,7 +109,7 @@ export function useGithubTrending() {
       persist(next);
     } catch (e) {
       console.warn('[trending] poll failed:', e.message);
-      setStatus(reposRef.current.length > 0 ? 'stale' : 'idle');
+      if (mountedRef.current) setStatus(reposRef.current.length > 0 ? 'stale' : 'idle');
     }
   }, []);
 
