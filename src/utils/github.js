@@ -3,6 +3,7 @@
 // Fallback: GitHub Search API for repos created in the last week, sorted by stars.
 
 import { fetchWithTimeout } from './fetch';
+import { sanitizeJinaText } from './sanitize';
 
 const JINA_URL = 'https://r.jina.ai/https://github.com/trending';
 const GITHUB_SEARCH_URL = 'https://api.github.com/search/repositories';
@@ -97,7 +98,8 @@ function parseJinaMarkdown(md) {
 
 async function fetchViaJina() {
   const res = await fetchWithTimeout(JINA_URL, { headers: { Accept: 'text/plain' } }, 15000);
-  const md = await res.text();
+  const rawMd = await res.text();
+  const md = sanitizeJinaText(rawMd);
   const repos = parseJinaMarkdown(md);
   if (repos.length === 0) throw new Error('jina parsed 0 repos');
   return repos.slice(0, 25);

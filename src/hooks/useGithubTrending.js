@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { fetchTrending } from '../utils/github';
+import { ensureArray } from '../utils/sanitize';
 
 const STORAGE_KEY = 'ai-bloomberg-trending';
 const POLL_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
@@ -10,7 +11,14 @@ function loadPersisted() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    // Validate expected shape: { repos, history, lastPoll }
+    return {
+      repos: Array.isArray(parsed.repos) ? parsed.repos : [],
+      history: Array.isArray(parsed.history) ? parsed.history : [],
+      lastPoll: typeof parsed.lastPoll === 'number' ? parsed.lastPoll : null,
+    };
   } catch {
     return null;
   }
@@ -99,9 +107,10 @@ export function useGithubTrending() {
     try {
       const incoming = await fetchTrending();
       if (!mountedRef.current) return;
-      if (!incoming || incoming.length === 0) throw new Error('empty result');
+      const safeIncoming = ensureArray(incoming, 'github-trending');
+      if (safeIncoming.length === 0) throw new Error('empty result');
 
-      const next = reconcile(reposRef.current, historyRef.current, incoming);
+      const next = reconcile(reposRef.current, historyRef.current, safeIncoming);
       setRepos(next.repos);
       setHistory(next.history);
       setLastPoll(next.lastPoll);

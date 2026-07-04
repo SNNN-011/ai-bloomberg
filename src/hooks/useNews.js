@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { searchAINews } from '../utils/search';
 import { clearCachePrefix } from '../utils/cache';
+import { ensureArray } from '../utils/sanitize';
 
 const NEWS_REFRESH_INTERVAL = 3 * 60 * 1000; // 3 min
 
@@ -18,11 +19,16 @@ export function useNews() {
     setError(null);
     try {
       const results = await searchAINews(query || '');
-      if (!results || results.length === 0) {
+      const validated = ensureArray(results, 'news');
+      if (!validated || validated.length === 0) {
         setError('No articles found. Try a different search.');
         if (!isAutoRefresh) setNews([]);
       } else {
-        setNews(results);
+        // Validate each item has required fields
+        const safe = validated.filter(item =>
+          item && typeof item === 'object' && item.title && item.url
+        );
+        setNews(safe);
         if (isAutoRefresh) {
           // Clear any pending flash timer before setting a new one
           if (flashTimerRef.current) clearTimeout(flashTimerRef.current);

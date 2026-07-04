@@ -11,7 +11,9 @@ export function useReadingHistory() {
   const [readIds, setReadIds] = useState(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? new Set(JSON.parse(stored)) : new Set();
+      if (!stored) return new Set();
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? new Set(parsed) : new Set();
     } catch {
       return new Set();
     }

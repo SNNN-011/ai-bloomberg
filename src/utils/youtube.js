@@ -1,6 +1,8 @@
 // YouTube search utilities — public APIs (no key required) with fallback chain.
 // Primary: Piped API → Invidious API → r.jina.ai scrape
 
+import { sanitizeQuery, sanitizeJinaText } from './sanitize';
+
 const PIPED_INSTANCES = [
   'https://api.piped.private.coffee',
   'https://pipedapi.kavin.rocks',
@@ -35,7 +37,8 @@ export const SUGGESTED_CHANNELS = [
  * Returns normalized video objects or empty array on total failure.
  */
 export async function searchYouTube(query, maxResults = 20, signal) {
-  if (!query?.trim()) return [];
+  const safeQuery = sanitizeQuery(query);
+  if (!safeQuery) return [];
 
   const errors = [];
   const fetchOpts = (timeout) => ({
@@ -46,7 +49,7 @@ export async function searchYouTube(query, maxResults = 20, signal) {
   for (const instance of PIPED_INSTANCES) {
     try {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-      const url = `${instance}/search?q=${encodeURIComponent(query)}&filter=videos`;
+      const url = `${instance}/search?q=${encodeURIComponent(safeQuery)}&filter=videos`;
       const res = await fetch(url, fetchOpts(10000));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -67,7 +70,7 @@ export async function searchYouTube(query, maxResults = 20, signal) {
   for (const instance of INVIDIOUS_INSTANCES) {
     try {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-      const url = `${instance}/api/v1/search?q=${encodeURIComponent(query)}&type=video&sort_by=relevance`;
+      const url = `${instance}/api/v1/search?q=${encodeURIComponent(safeQuery)}&type=video&sort_by=relevance`;
       const res = await fetch(url, fetchOpts(8000));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -86,7 +89,7 @@ export async function searchYouTube(query, maxResults = 20, signal) {
   // Last resort: r.jina.ai scrape
   try {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    return await searchYouTubeViaJina(query, maxResults, signal);
+    return await searchYouTubeViaJina(safeQuery, maxResults, signal);
   } catch (err) {
     if (err.name === 'AbortError') throw err;
     errors.push(`jina: ${err.message}`);
@@ -140,7 +143,8 @@ async function searchYouTubeViaJina(query, maxResults, signal) {
     headers: { 'Accept': 'text/plain' },
   });
   if (!res.ok) throw new Error(`Jina HTTP ${res.status}`);
-  const text = await res.text();
+  const rawText = await res.text();
+  const text = sanitizeJinaText(rawText);
 
   const videos = [];
   const seen = new Set();

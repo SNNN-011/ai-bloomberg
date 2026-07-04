@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { readCache, writeCache } from '../utils/cache';
 import { fetchWithRetry } from '../utils/fetch';
 import { CRYPTO_IDS, L1L2_CHAINS, AI_STOCKS } from '../lib/constants';
+import { ensureArray } from '../utils/sanitize';
 
 const CACHE_KEY = 'ai-bloomberg-market';
 const CACHE_TTL = 10 * 60 * 1000; // 10 min (was 5)
@@ -22,6 +23,7 @@ async function fetchFromCoinGecko() {
   const ids = CRYPTO_IDS.map(c => c.id).join(',');
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true`;
   const data = await fetchWithRetry(url);
+  if (!data || typeof data !== 'object') return [];
   return CRYPTO_IDS.map(c => {
     const d = data[c.id] || {};
     return { ...c, price: d.usd || 0, change24h: d.usd_24h_change || 0, volume: d.usd_24h_vol || 0, marketCap: d.usd_market_cap || 0, type: 'crypto' };
@@ -32,7 +34,7 @@ async function fetchFromCoinGecko() {
 async function fetchFromCoinCap() {
   const url = 'https://api.coincap.io/v2/assets?limit=20';
   const data = await fetchWithRetry(url);
-  const items = data?.data || [];
+  const items = ensureArray(data?.data, 'coincap');
   const coincapMap = {};
   for (const item of items) {
     coincapMap[item.id] = item;
@@ -217,8 +219,9 @@ export function useMarketData(newsItems = []) {
       if (!mountedRef.current) return;
 
       if (cryptoResult.status === 'fulfilled') {
-        setCrypto(cryptoResult.value);
-        cryptoLenRef.current = cryptoResult.value.length;
+        const safeCrypto = ensureArray(cryptoResult.value, 'market-crypto');
+        setCrypto(safeCrypto);
+        cryptoLenRef.current = safeCrypto.length;
         setStatus('live');
         setLastFetch(Date.now());
         writeCache(CACHE_KEY, { crypto: cryptoResult.value });

@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { readCache, writeCache } from '../utils/cache';
 import { fetchWithRetry } from '../utils/fetch';
+import { ensureArray } from '../utils/sanitize';
 
 const CACHE_KEY = 'ai-bloomberg-web3-trending';
 const CACHE_TTL = 10 * 60 * 1000; // 10 min
@@ -15,7 +16,7 @@ const CACHE_TTL = 10 * 60 * 1000; // 10 min
  */
 async function fetchTrendingTokens() {
   const data = await fetchWithRetry('https://api.coingecko.com/api/v3/search/trending');
-  const coins = data?.coins || [];
+  const coins = ensureArray(data?.coins, 'web3-trending-tokens');
   return coins.map((entry) => {
     const c = entry.item || {};
     return {
@@ -88,8 +89,8 @@ export function useWeb3Trending() {
 
       if (!mountedRef.current) return;
 
-      const newTokens = tokenResult.status === 'fulfilled' ? tokenResult.value : [];
-      const newProtocols = protocolResult.status === 'fulfilled' ? protocolResult.value : [];
+      const newTokens = tokenResult.status === 'fulfilled' ? ensureArray(tokenResult.value, 'web3-tokens') : [];
+      const newProtocols = protocolResult.status === 'fulfilled' ? ensureArray(protocolResult.value, 'web3-protocols') : [];
 
       if (tokenResult.status === 'rejected') {
         console.warn('[web3-trending] tokens fetch failed:', tokenResult.reason?.message);

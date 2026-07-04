@@ -130,6 +130,13 @@ function parseInline(text) {
   let remaining = text;
   let k = 0;
 
+  // Safe URL check: block javascript: and data: protocols
+  const isSafeUrl = (url) => {
+    if (!url) return false;
+    const lower = url.trim().toLowerCase();
+    return !lower.startsWith('javascript:') && !lower.startsWith('data:') && !lower.startsWith('vbscript:');
+  };
+
   while (remaining.length > 0) {
     // Inline code
     let m = remaining.match(/^`([^`]+)`/);
@@ -144,9 +151,11 @@ function parseInline(text) {
     // Image: ![alt](url) — show as small link
     m = remaining.match(/^!\[([^\]]*)\]\(([^)]+)\)/);
     if (m) {
-      parts.push(
-        <a key={k++} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline text-[11px]">[image: {m[1] || 'link'}]</a>,
-      );
+      if (isSafeUrl(m[2])) {
+        parts.push(
+          <a key={k++} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline text-[11px]">[image: {m[1] || 'link'}]</a>,
+        );
+      }
       remaining = remaining.slice(m[0].length);
       continue;
     }
@@ -154,9 +163,13 @@ function parseInline(text) {
     // Link: [text](url)
     m = remaining.match(/^\[([^\]]+)\]\(([^)]+)\)/);
     if (m) {
-      parts.push(
-        <a key={k++} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">{m[1]}</a>,
-      );
+      if (isSafeUrl(m[2])) {
+        parts.push(
+          <a key={k++} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">{m[1]}</a>,
+        );
+      } else {
+        parts.push(m[1]); // render text only for unsafe URLs
+      }
       remaining = remaining.slice(m[0].length);
       continue;
     }

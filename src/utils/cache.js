@@ -8,10 +8,12 @@
  *   writeCache('ai-bloomberg-market', myData);
  */
 
+import { validateCacheShape } from './sanitize';
+
 const DEFAULT_TTL = 5 * 60 * 1000; // 5 minutes
 
 /**
- * Read cached data from localStorage. Returns null if missing or expired.
+ * Read cached data from localStorage. Returns null if missing, expired, or malformed.
  * @param {string} key - localStorage key
  * @param {number} ttl - Time-to-live in ms (default 5min)
  * @returns {*} Parsed data or null
@@ -21,9 +23,10 @@ export function readCache(key, ttl = DEFAULT_TTL) {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    const ts = parsed.ts ?? parsed.timestamp ?? 0;
-    if (Date.now() - ts > ttl) return null;
-    return parsed.data;
+    const validated = validateCacheShape(parsed);
+    if (!validated) return null;
+    if (Date.now() - validated.ts > ttl) return null;
+    return validated.data;
   } catch {
     return null;
   }

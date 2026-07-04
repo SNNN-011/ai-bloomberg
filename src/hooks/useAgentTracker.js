@@ -24,7 +24,13 @@ function loadCache() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    // Validate expected shape: { agents: [], lastFetch: number }
+    return {
+      agents: Array.isArray(parsed.agents) ? parsed.agents : [],
+      lastFetch: typeof parsed.lastFetch === 'number' ? parsed.lastFetch : null,
+    };
   } catch {
     return null;
   }

@@ -5,6 +5,7 @@
  */
 
 import { CORS_PROXIES } from '../lib/constants';
+import { sanitizeJinaText } from './sanitize';
 
 const DEFAULT_TIMEOUT = 15000; // 15s
 const DEFAULT_RETRIES = 2;
@@ -155,7 +156,11 @@ export async function fetchViaReadableProxy(url, timeout = 20000) {
       signal: AbortSignal.timeout(timeout),
       headers: { 'Accept': 'text/plain' },
     });
-    if (res.ok) return await res.text();
+    if (res.ok) {
+      const raw = await res.text();
+      // Sanitize: strip embedded HTML/scripts from Jina responses
+      return sanitizeJinaText(raw) || raw;
+    }
   } catch {
     // r.jina.ai failed, fall through to CORS proxy fallback
   }

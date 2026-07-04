@@ -6,6 +6,7 @@ import { formatRelativeTime } from './date';
 import { stripHtml, hashId } from './text';
 import { fetchWithTimeout, fetchWithRetry, fetchWithCorsFallback } from './fetch';
 import { CATEGORY_KEYWORDS } from '../lib/constants';
+import { sanitizeQuery } from './sanitize';
 
 const CACHE_KEY = 'ai-bloomberg-news-cache';
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes (was 10)
@@ -82,7 +83,8 @@ function parseGoogleNewsRss(xmlText) {
 }
 
 async function fetchGoogleNews(query) {
-  const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query + ' when:5d')}&hl=en-US&gl=US&ceid=US:en`;
+  const safeQuery = sanitizeQuery(query);
+  const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(safeQuery + ' when:5d')}&hl=en-US&gl=US&ceid=US:en`;
   const res = await fetchWithCorsFallback(rssUrl);
   const xmlText = await res.text();
   if (!xmlText.includes('<item')) throw new Error('Google News: invalid RSS response');
@@ -91,8 +93,9 @@ async function fetchGoogleNews(query) {
 
 // ── Source 2: Hacker News Algolia ──────────────────────────────────────────
 async function fetchHackerNews(query) {
+  const safeQuery = sanitizeQuery(query);
   const fiveDaysAgo = Math.floor((Date.now() - 5 * 24 * 60 * 60 * 1000) / 1000);
-  const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(query)}&tags=story&hitsPerPage=20&numericFilters=created_at_i>${fiveDaysAgo}`;
+  const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(safeQuery)}&tags=story&hitsPerPage=20&numericFilters=created_at_i>${fiveDaysAgo}`;
   const data = await fetchWithRetry(url);
   return (data.hits || []).map(hit => {
     const title = hit.title || hit.story_title || '';
@@ -402,8 +405,8 @@ const inflightSearches = new Map();
 
 // ── Main export ────────────────────────────────────────────────────────────
 export async function searchAINews(query = '') {
-  // Pick a dynamic query if none specified
-  const useQuery = query.trim() || getNextQuery();
+  // Sanitize and pick a dynamic query if none specified
+  const useQuery = sanitizeQuery(query) || getNextQuery();
   const cacheKey = useQuery.toLowerCase().slice(0, 60);
 
   const fullCacheKey = `${CACHE_KEY}:${cacheKey}`;
