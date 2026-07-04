@@ -41,7 +41,7 @@ function getBucket(hostname) {
       queue: [],
     });
   }
-  return buckets;
+  return buckets.get(hostname);
 }
 
 /**
@@ -49,8 +49,7 @@ function getBucket(hostname) {
  * Returns true if token available, false if request should be queued.
  */
 function tryConsume(hostname) {
-  const bucket = getBucket(hostname);
-  const b = bucket.get(hostname);
+  const b = getBucket(hostname);
 
   // Refill tokens based on elapsed time
   const now = Date.now();
@@ -69,8 +68,7 @@ function tryConsume(hostname) {
  * Process queued requests for a domain when tokens become available.
  */
 function processQueue(hostname) {
-  const bucket = getBucket(hostname);
-  const b = bucket.get(hostname);
+  const b = getBucket(hostname);
 
   while (b.queue.length > 0 && b.tokens >= 1) {
     b.tokens -= 1;
@@ -109,8 +107,7 @@ export function rateLimitedFetch(url, opts = {}) {
       fn().then(resolve, reject);
     } else {
       // Queue the request
-      const bucket = getBucket(hostname);
-      const b = bucket.get(hostname);
+      const b = getBucket(hostname);
       b.queue.push({ resolve, reject, fn });
 
       // Schedule queue processing
@@ -126,8 +123,7 @@ export function rateLimitedFetch(url, opts = {}) {
  */
 export function getRateLimitStats() {
   const stats = {};
-  for (const [hostname, bucket] of buckets) {
-    const b = bucket.get(hostname);
+  for (const [hostname, b] of buckets) {
     stats[hostname] = {
       tokens: Math.round(b.tokens * 100) / 100,
       maxTokens: b.maxTokens,

@@ -6,6 +6,7 @@
 
 import { CORS_PROXIES } from '../lib/constants';
 import { sanitizeJinaText } from './sanitize';
+import { rateLimitedFetch } from './rateLimit';
 
 const DEFAULT_TIMEOUT = 15000; // 15s
 const DEFAULT_RETRIES = 2;
@@ -58,7 +59,7 @@ export async function fetchWithRetry(url, opts = {}, maxRetries = DEFAULT_RETRIE
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
-        const res = await fetch(url, {
+        const res = await rateLimitedFetch(url, {
           ...fetchOpts,
           signal: customSignal || AbortSignal.timeout(timeout),
         });
@@ -100,7 +101,7 @@ export async function fetchWithRetry(url, opts = {}, maxRetries = DEFAULT_RETRIE
  */
 export async function fetchWithTimeout(url, opts = {}, timeout = DEFAULT_TIMEOUT) {
   return dedupedFetch(url, async () => {
-    const res = await fetch(url, {
+    const res = await rateLimitedFetch(url, {
       ...opts,
       signal: opts.signal || AbortSignal.timeout(timeout),
     });
@@ -152,7 +153,7 @@ export async function fetchViaReadableProxy(url, timeout = 20000) {
   // Primary: r.jina.ai (returns clean text/markdown)
   try {
     const jinaUrl = `https://r.jina.ai/${url}`;
-    const res = await fetch(jinaUrl, {
+    const res = await rateLimitedFetch(jinaUrl, {
       signal: AbortSignal.timeout(timeout),
       headers: { 'Accept': 'text/plain' },
     });

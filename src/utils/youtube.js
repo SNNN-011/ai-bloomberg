@@ -2,6 +2,7 @@
 // Primary: Piped API → Invidious API → r.jina.ai scrape
 
 import { sanitizeQuery, sanitizeJinaText } from './sanitize';
+import { safeFetch } from './safeFetch';
 
 const PIPED_INSTANCES = [
   'https://api.piped.private.coffee',
@@ -50,7 +51,7 @@ export async function searchYouTube(query, maxResults = 20, signal) {
     try {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       const url = `${instance}/search?q=${encodeURIComponent(safeQuery)}&filter=videos`;
-      const res = await fetch(url, fetchOpts(10000));
+      const res = await safeFetch(url, fetchOpts(10000));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const items = data.items || data;
@@ -71,7 +72,7 @@ export async function searchYouTube(query, maxResults = 20, signal) {
     try {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       const url = `${instance}/api/v1/search?q=${encodeURIComponent(safeQuery)}&type=video&sort_by=relevance`;
-      const res = await fetch(url, fetchOpts(8000));
+      const res = await safeFetch(url, fetchOpts(8000));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (!Array.isArray(data)) throw new Error('Invalid Invidious response');
@@ -138,7 +139,7 @@ function normalizeInvidiousItem(item) {
 
 async function searchYouTubeViaJina(query, maxResults, signal) {
   const url = `https://r.jina.ai/https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-  const res = await fetch(url, {
+  const res = await safeFetch(url, {
     signal: signal || AbortSignal.timeout(15000),
     headers: { 'Accept': 'text/plain' },
   });

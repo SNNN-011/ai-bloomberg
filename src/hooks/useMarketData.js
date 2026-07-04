@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { readCache, writeCache } from '../utils/cache';
 import { fetchWithRetry } from '../utils/fetch';
+import { safeFetch } from '../utils/safeFetch';
 import { CRYPTO_IDS, L1L2_CHAINS, AI_STOCKS } from '../lib/constants';
 import { ensureArray } from '../utils/sanitize';
 
@@ -100,7 +101,7 @@ const GAS_RPCS = [
 async function fetchGasPrice() {
   for (const rpc of GAS_RPCS) {
     try {
-      const res = await fetch(rpc, {
+      const res = await safeFetch(rpc, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -123,7 +124,7 @@ async function fetchGasPrice() {
   }
   // Fallback: try Polygon gas station
   try {
-    const res = await fetch('https://gasstation.polygon.technology/v2', {
+    const res = await safeFetch('https://gasstation.polygon.technology/v2', {
       signal: AbortSignal.timeout(8000),
     });
     const json = await res.json();

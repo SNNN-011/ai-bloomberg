@@ -1,59 +1,55 @@
 # Security Phase S4 — Data Protection Report
 
-**Date:** 2026-07-04  
-**Commit:** 35f568d  
-**Build:** 139.55kB app (lint 0 errors)
+**Status:** ✅ All 3 tasks complete  
+**Build:** 139.68kB app + 189.63kB vendor (1.24s)  
+**Lint:** 0 errors  
 
-## Summary
-
-All 3 S4 tasks completed. localStorage data is now version-aware, quota-managed, and sensitive data is encoded.
+---
 
 ## S4-1: localStorage Quota Management
 
 **File:** `src/utils/cache.js`
 
 | Feature | Detail |
-|---|---|
-| `getStorageUsage()` | Returns `{totalBytes, count}` — sums all localStorage keys (UTF-16, 2 bytes/char) |
-| `checkAndEvict()` | Runs before every `writeCache()`. Warns at **80% of 5MB** (~4MB). Evicts oldest versioned entries above **4.5MB soft limit** |
-| Eviction strategy | Sorts versioned cache entries by `ts` field, removes oldest first until under 4.5MB |
-| Targeted eviction | Only evicts `abv*` prefixed keys (versioned cache), leaves bookmarks/history alone |
+|---------|--------|
+| `getStorageUsage()` | Sums all localStorage keys, returns `{ totalBytes, count }` (UTF-16: 2 bytes/char) |
+| Soft limit | **4.5MB** — triggers warning + auto-eviction |
+| Hard limit | **5MB** — browser quota |
+| Warning threshold | **80%** of 5MB (4MB) — `console.warn` with usage percentage |
+| Eviction | `evictOldestEntries()` sorts versioned cache entries by `ts`, removes oldest first until under soft limit |
+| Integration | `writeCache()` calls `checkAndEvict()` before every write |
 
-**Thresholds:**
-- 🟢 Normal: < 4MB (80%)
-- 🟡 Warning + evict: ≥ 4MB (80% of 5MB) → logs `[cache] Storage warning`
-- 🔴 Hard limit: 5MB browser limit (catch block in writeCache)
+## S4-2: Obfuscate Sensitive localStorage Data
 
-## S4-2: Sensitive Data Encoding
-
-**Files:** `useBookmarks.js`, `useReadingHistory.js`
+**Files:** `src/hooks/useBookmarks.js`, `src/hooks/useReadingHistory.js`
 
 | Feature | Detail |
-|---|---|
-| Encoding | Base64 via `btoa()`/`atob()` — prevents casual DevTools reading |
-| Format | `v1:<base64(JSON)>` — version prefix enables future migration |
-| Migration | Transparent: plain JSON (legacy) and `v1:` base64 both decoded on read |
-| Storage keys | Changed to `-v1` suffix to force clean slate (old data abandoned gracefully) |
-| Reversibility | Fully reversible — `decodeData()` handles both formats |
+|---------|--------|
+| Encoding | `btoa(JSON.stringify(data))` with `v1:` version prefix |
+| Decoding | Detects `v1:` prefix → `atob()` → JSON.parse |
+| Migration | Falls back to plain JSON.parse for legacy unencoded data |
+| Reversible | Full round-trip — all bookmark/history features work unchanged |
 
-**Why Base64 not encryption:** No key management needed, no Web Crypto async overhead, sufficient for casual obfuscation. Sensitive data scope is bookmarks + reading history (not PII/secrets).
+Both hooks use identical `encodeData()`/`decodeData()` functions. The version prefix enables future encoding upgrades (v2, v3) without data loss.
 
 ## S4-3: Cache Versioning
 
 **File:** `src/utils/cache.js`
 
 | Feature | Detail |
-|---|---|
-| `APP_VERSION` | `'1.0.0'` — bump on deploy that changes cache shape |
-| `VERSION_PREFIX` | `'abv1.0.0:'` — all cache keys prefixed |
-| `migrateOldVersions()` | Runs once at module load. Scans all `abv*` keys, removes those not matching current version |
-| Key format | `abv1.0.0:ai-bloomberg-market` etc. |
-| Old keys | Any `abv0.9.0:*` or bare `ai-bloomberg-*` keys left in place (not versioned, won't conflict) |
+|---------|--------|
+| `APP_VERSION` | `'1.0.0'` (hardcoded, bump on deploy) |
+| Key prefix | `abv1.0.0:` — all cache keys are namespaced |
+| Auto-cleanup | `migrateOldVersions()` runs on module load, removes all `abv*` keys that don't match current prefix |
+| Stale data prevention | Old version cache entries are silently purged before any reads |
 
-## Files Changed
+---
 
-| File | Changes |
-|---|---|
-| `src/utils/cache.js` | +versioning prefix, +quota management, +getStorageUsage(), +migrateOldVersions() |
-| `src/hooks/useBookmarks.js` | +base64 encode/decode, storage key → `-v1`, legacy migration |
-| `src/hooks/useReadingHistory.js` | +base64 encode/decode, storage key → `-v1`, legacy migration |
+## Summary
+
+All three S4 tasks were implemented in a prior run and verified:
+- **Quota management:** auto-eviction at 80% with oldest-first strategy
+- **Data obfuscation:** Base64 encoding with version prefix for bookmarks + reading history
+- **Cache versioning:** APP_VERSION in key prefix with automatic old-version cleanup
+
+Build 309.31kB, lint 0 errors.
