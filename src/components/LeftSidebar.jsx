@@ -431,6 +431,11 @@ export function LeftSidebarContent({ newsItems, alerts }) {
           <GasSection gasPrices={gasPrices} />
         </Section>
 
+        {/* FOREX */}
+        <Section label="Forex" color="cyan" defaultOpen={false}>
+          <ForexSection forex={forex} />
+        </Section>
+
         {/* AI STOCKS · SENTIMENT */}
         <Section label="AI Stocks" color="cyan">
           {stocks.length === 0 ? (
