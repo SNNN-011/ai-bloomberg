@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { formatStars } from '../utils/formatters';
 import { useGithubTrending } from '../hooks/useGithubTrending';
 
@@ -187,10 +187,10 @@ export function TrendingContent({ onPoll, onRepoClick }) {
   );
 }
 
-export function TrendingTerminal({ onPoll, onRepoClick }) {
+export const TrendingTerminal = memo(function TrendingTerminal({ onPoll, onRepoClick }) {
   return (
     <aside style={{position:'fixed',top:0,right:0,width:340,height:'100vh',zIndex:50}} className="hidden xl:flex flex-col border-l border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 text-[12px] leading-relaxed">
       <TrendingContent onPoll={onPoll} onRepoClick={onRepoClick} />
     </aside>
   );
-}
+});

@@ -3,7 +3,7 @@ import { useWeb3Trending } from '../hooks/useWeb3Trending';
 import { Web3TrendingSection } from './Web3Trending';
 import { computeStats } from '../utils/extractData';
 import { AlertPanel } from './AlertPanel';
-import { useMemo, useState, useEffect } from 'react';
+import { memo, useMemo, useState, useEffect } from 'react';
 import { formatChange, formatTVL, formatPrice } from '../utils/formatters';
 
 // ── Formatters ──────────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ const COMPANY_COLORS = {
 };
 
 // ── Sub-components ──────────────────────────────────────────────────────────
-function MiniChart({ positive }) {
+const MiniChart = memo(function MiniChart({ positive }) {
   const color = positive ? '#34d399' : '#f87171';
   const fillColor = positive ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.12)';
   const d = positive
@@ -59,9 +59,9 @@ function MiniChart({ positive }) {
       <path d={d} stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
   );
-}
+});
 
-function MarketRow({ item, flashed }) {
+const MarketRow = memo(function MarketRow({ item, flashed }) {
   const isPos = item.change24h >= 0;
   const href = item.type === 'crypto'
     ? `https://www.coingecko.com/en/coins/${item.id}`
@@ -91,7 +91,7 @@ function MarketRow({ item, flashed }) {
       </div>
     </a>
   );
-}
+});
 
 // ── Trending Topics (from news) ─────────────────────────────────────────────
 function TrendingSection({ topics }) {
@@ -469,10 +469,10 @@ export function LeftSidebarContent({ newsItems, alerts }) {
 }
 
 // ── Main Left Sidebar (desktop) ──────────────────────────────────────────
-export function LeftSidebar({ newsItems, alerts }) {
+export const LeftSidebar = memo(function LeftSidebar({ newsItems, alerts }) {
   return (
     <aside style={{position:'fixed',top:0,left:0,width:280,height:'100vh',zIndex:50}} className="hidden lg:flex flex-col border-r border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 text-[12px] leading-relaxed">
       <LeftSidebarContent newsItems={newsItems} alerts={alerts} />
     </aside>
   );
-}
+});

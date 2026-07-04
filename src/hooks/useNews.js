@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { searchAINews } from '../utils/search';
-import { clearCachePrefix } from '../utils/cache';
+import { readCache, writeCache } from '../utils/cache';
 import { ensureArray } from '../utils/sanitize';
 
-const NEWS_REFRESH_INTERVAL = 3 * 60 * 1000; // 3 min
+const NEWS_REFRESH_INTERVAL = 5 * 60 * 1000; // 5 min (was 3)
+const STALE_CACHE_KEY = 'ai-bloomberg-news-stale';
+const STALE_CACHE_TTL = 30 * 60 * 1000; // 30 min stale fallback
 
 export function useNews() {
   const [news, setNews] = useState([]);
@@ -11,7 +13,7 @@ export function useNews() {
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(new Date());
   const [newsFlash, setNewsFlash] = useState(false);
-  const [refreshCountdown, setRefreshCountdown] = useState(600);
+  const [refreshCountdown, setRefreshCountdown] = useState(300);
   const flashTimerRef = useRef(null);
 
   const fetchNews = useCallback(async (query = '', isAutoRefresh = false) => {
@@ -29,6 +31,8 @@ export function useNews() {
           item && typeof item === 'object' && item.title && item.url
         );
         setNews(safe);
+        // Cache as stale fallback for offline/error recovery
+        writeCache(STALE_CACHE_KEY, safe);
         if (isAutoRefresh) {
           // Clear any pending flash timer before setting a new one
           if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
@@ -40,11 +44,19 @@ export function useNews() {
         }
       }
       setLastUpdated(new Date());
-      setRefreshCountdown(180);
+      setRefreshCountdown(300);
     } catch (err) {
       console.error('Search failed:', err);
-      setError(err.message || 'Failed to fetch news. Check your connection and try again.');
-      if (!isAutoRefresh) setNews([]);
+      // Offline fallback: show stale cached data if available
+      const staleData = readCache(STALE_CACHE_KEY, STALE_CACHE_TTL);
+      if (staleData && staleData.length > 0) {
+        setNews(staleData);
+        setError('Using cached data — connection issue detected.');
+        setLastUpdated(new Date());
+      } else {
+        setError(err.message || 'Failed to fetch news. Check your connection and try again.');
+        if (!isAutoRefresh) setNews([]);
+      }
     }
     if (!isAutoRefresh) setLoading(false);
   }, []);
@@ -56,9 +68,13 @@ export function useNews() {
     };
   }, []);
 
-  // Clear stale cache on mount + initial fetch
+  // Load stale cache immediately for instant display, then fetch fresh
   useEffect(() => {
-    clearCachePrefix('ai-bloomberg-news-cache');
+    const staleData = readCache(STALE_CACHE_KEY, STALE_CACHE_TTL);
+    if (staleData && staleData.length > 0) {
+      setNews(staleData);
+      setLastUpdated(new Date());
+    }
     fetchNews();
   }, [fetchNews]);
 

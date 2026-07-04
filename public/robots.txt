@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Sitemap: https://ai-bloomberg.vercel.app/sitemap.xml
+
+# Block sensitive paths
+Disallow: /api/
