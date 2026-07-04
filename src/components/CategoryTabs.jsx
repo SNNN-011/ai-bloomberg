@@ -101,8 +101,8 @@ export const CategoryTabs = memo(function CategoryTabs({ activeCategory, setActi
               {cat === 'Bookmarks' && bookmarkCount > 0 && (
                 <span className="typo-data ml-1.5 px-1.5 py-0.5 bg-cyan-500/30 rounded text-[10px]">{bookmarkCount}</span>
               )}
-              {cat !== 'Bookmarks' && cat !== 'Compare' && cat !== 'Benchmarks' && cat !== 'Free API Key' && cat !== 'Agent Tracker' && unreadByCategory[cat] > 0 && (
-                <span className="typo-data ml-1.5 px-1.5 py-0.5 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded text-[10px]">{unreadByCategory[cat]}</span>
+              {unreadByCategory && unreadByCategory[cat] > 0 && cat !== 'Bookmarks' && (
+                <span className="typo-data ml-1.5 px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-[10px]">{unreadByCategory[cat]}</span>
               )}
             </button>
           ))}

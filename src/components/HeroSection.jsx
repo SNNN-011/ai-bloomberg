@@ -221,6 +221,9 @@ function HeroCardMobile({ news, onOpen, isBookmarked, toggleBookmark, isRead }) 
             <span className={`typo-label text-[8px] px-1.5 py-0.5 rounded-full border ${colorClass}`}>
               {(news.category || 'General').toUpperCase()}
             </span>
+            {!isRead && (
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" aria-label="Unread" />
+            )}
             <SourceBadge source={news.source} />
           </div>
           <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} />

@@ -55,7 +55,7 @@ function App() {
     refreshCountdown, fetchNews, NEWS_REFRESH_INTERVAL,
   } = useNews();
   const { searchQuery, setSearchQuery, handleSearch } = useSearch(fetchNews);
-  const { markRead, isRead, readIds } = useReadingHistory();
+  const { markRead, isRead } = useReadingHistory();
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedNews, setSelectedNews] = useState(null);
   const [selectedRepo, setSelectedRepo] = useState(null);
@@ -91,7 +91,7 @@ function App() {
     // "All" is total unread across all categories
     counts['All'] = Object.values(counts).reduce((a, b) => a + b, 0);
     return counts;
-  }, [news, readIds]);
+  }, [news, isRead]);
 
   // Mobile drawer state
   const [sidebarOpen, setSidebarOpen] = useState(false);
