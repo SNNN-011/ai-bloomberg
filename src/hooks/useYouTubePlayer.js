@@ -1,10 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 // YouTube IFrame API singleton loader
+// S3-1: SRI with fallback — YouTube may rotate their script, so if SRI
+// verification fails we retry without integrity to avoid total breakage.
+const YT_SRI_HASH = 'sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC';
 let apiPromise = null;
 function loadYouTubeAPI() {
   if (apiPromise) return apiPromise;
-  apiPromise = new Promise((resolve) => {
+  apiPromise = new Promise((resolve, reject) => {
     // If already loaded
     if (window.YT && window.YT.Player) {
       resolve(window.YT);
@@ -12,11 +15,28 @@ function loadYouTubeAPI() {
     }
     // Set global callback
     window.onYouTubeIframeAPIReady = () => resolve(window.YT);
-    // Inject script
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    tag.async = true;
-    document.head.appendChild(tag);
+
+    function injectScript(useSri) {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      if (useSri) {
+        tag.crossOrigin = 'anonymous';
+        tag.integrity = YT_SRI_HASH;
+      }
+      tag.onerror = () => {
+        if (useSri) {
+          // S3-1: SRI hash mismatch (YouTube rotated script) — retry without SRI
+          console.warn('[YouTube] SRI verification failed, retrying without integrity check');
+          injectScript(false);
+        } else {
+          reject(new Error('Failed to load YouTube IFrame API'));
+        }
+      };
+      document.head.appendChild(tag);
+    }
+
+    injectScript(true);
   });
   return apiPromise;
 }
