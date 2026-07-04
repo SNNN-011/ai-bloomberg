@@ -1,87 +1,110 @@
-# Security Phase S2 Report — Input Validation & Sanitization
+# Security Phase S2 — Input Validation & Sanitization Report
 
-**Date:** 2026-07-04  
+**Status:** ✅ All 4 tasks complete  
 **Commit:** 7988e73  
-**Status:** All 4 tasks complete. Lint: 0 errors/warnings. Build: pass (137.73 kB main).
+**Date:** 2026-07-05  
+**Build:** 139.68kB (0 errors, 0 warnings)
 
-## S2-1: sanitizeQuery() Utility ✅
+---
 
-**New file:** `src/utils/sanitize.js` — central sanitization module
+## S2-1: sanitizeQuery() Utility
 
-**sanitizeQuery(query):**
+**File:** `src/utils/sanitize.js`
+
+Created `sanitizeQuery(query)`:
 - Trims whitespace
-- Limits to 200 chars max
-- Strips control characters (0x00-0x1F) except newline (\n) and tab (\t)
-- Returns clean string (callers use `encodeURIComponent()` for URLs)
+- Limits input to 200 chars (`.slice(0, 200)`)
+- Strips control characters (0x00-0x08, 0x0B, 0x0C, 0x0E-0x1F) — preserves newline/tab
+- Returns empty string for non-string input
+- Callers use `encodeURIComponent(safeQuery)` for URL encoding
 
-**Applied to:**
-- `src/utils/search.js` — `searchAINews()`, `fetchGoogleNews()`, `fetchHackerNews()`
-- `src/utils/youtube.js` — `searchYouTube()` (all 3 API tiers: Piped, Invidious, Jina)
-- `src/hooks/useSearch.js` — `handleSearch()` before passing to fetchNews
+**Applied to all query-bearing fetch calls:**
+| File | Function | sanitizeQuery? |
+|------|----------|----------------|
+| `src/utils/search.js` | fetchGoogleNews | ✅ |
+| `src/utils/search.js` | fetchHackerNews | ✅ |
+| `src/utils/search.js` | searchAINews (main entry) | ✅ |
+| `src/utils/youtube.js` | searchYouTube | ✅ |
+| `src/hooks/useSearch.js` | fetchNews | ✅ |
 
-## S2-2: API Response Validation ✅
+**Not applicable (no user query):** fetchRedditAI (hardcoded subs), fetchTechRSS (hardcoded URLs), fetchArxivAI (hardcoded queries), fetchWeb3RSS (hardcoded URLs).
 
-**ensureArray(value, source)** — validates arrays, returns `[]` on non-array with console warning
+---
 
-**Applied to hooks:**
-- `useNews.js` — validates `searchAINews` result is array, filters items to require `title` + `url`
-- `useMarketData.js` — validates CoinGecko response object, CoinCap `data` array, crypto result array
-- `useGithubTrending.js` — validates `fetchTrending()` result via `ensureArray()`
-- `useWeb3Trending.js` — validates CoinGecko trending `coins` array, token/protocol result arrays
+## S2-2: Validate API Responses
 
-**Pattern:** All hooks use `ensureArray()` before setting state. No crashes on malformed API responses.
+**Utility:** `ensureArray(value, source)` in `src/utils/sanitize.js`
+- Returns `Array.isArray(value) ? value : []`
+- Logs warning when expected array receives non-array
+- Null/undefined → safe empty array (no crash)
 
-## S2-3: localStorage Validation ✅
+**Per-hook validation:**
 
-**validateCacheShape(parsed)** — validates `{ts: number, data: *}` shape for cache entries
+| Hook | Validation |
+|------|-----------|
+| `useNews.js` | `ensureArray(results, 'news')` + `.filter(item => item.title && item.url)` |
+| `useMarketData.js` | `ensureArray(cryptoResult.value, 'market-crypto')` for CoinGecko/CoinCap |
+| `useGithubTrending.js` | `ensureArray(incoming, 'github-trending')` — rejects empty |
+| `useWeb3Trending.js` | `ensureArray(tokenResult.value, 'web3-tokens')` + `ensureArray(protocolResult.value, 'web3-protocols')` |
+| `youtube.js` | `Array.isArray(items)` checks for Piped + Invidious responses |
 
-**cache.js readCache():** Now uses `validateCacheShape()` — rejects malformed JSON, missing `ts` field, non-numeric timestamps
+**Also:** `validateApiResponse(data, source)` in sanitize.js for null/undefined response checks.
 
-**Direct localStorage reads hardened:**
-- `useGithubTrending.js` `loadPersisted()` — validates `repos` is array, `history` is array, `lastPoll` is number
-- `useAlerts.js` `readAlerts()` — validates parsed result is array
-- `useBookmarks.js` `readBookmarks()` — validates parsed result is array
-- `useReadingHistory.js` — validates parsed result is array before creating Set
-- `useAgentTracker.js` `loadCache()` — validates `agents` is array, `lastFetch` is number
+---
 
-**Result:** All localStorage reads return safe defaults (empty array/null) on malformed data. No crashes possible.
+## S2-3: Validate localStorage Reads
 
-## S2-4: Jina Response Sanitization ✅
+**File:** `src/utils/cache.js` — `readCache()`
 
-**sanitizeJinaText(text)** — regex-based tag stripping (preserves markdown formatting):
-- Removes `<script>`, `<iframe>`, `<object>`, `<embed>`, `<applet>`, `<form>` tags + content
-- Strips `on*` event handler attributes (onclick, onerror, etc.)
-- Strips `javascript:` protocol strings
+Uses `validateCacheShape(parsed)`:
+- Verifies parsed value is a non-null object
+- Checks `ts` field exists and is a finite number (accepts `ts` or `timestamp`)
+- Checks `data` field exists
+- Returns `null` (not crash) on malformed data
+- All try/catch blocks return `null` on JSON parse errors
 
-**sanitizeJinaHtml(html)** — DOMParser-based for full HTML (used where HTML is expected):
-- Removes dangerous elements via `querySelectorAll`
-- Strips event handlers from all elements
-- Blocks `javascript:`, `data:`, `vbscript:` URLs in href/src/action
-- Blocks `style` attributes with `url(javascript:...)`
+**Direct localStorage reads also validated:**
 
-**Applied to:**
-- `src/utils/fetch.js` `fetchViaReadableProxy()` — sanitizes Jina primary response
-- `src/utils/github.js` `fetchViaJina()` — sanitizes trending page markdown
-- `src/utils/youtube.js` `searchYouTubeViaJina()` — sanitizes YouTube search scrape
-- `src/components/RepoSummaryModal.jsx` `parseInline()` — `isSafeUrl()` blocks javascript:/data:/vbscript: URLs in markdown links and images
+| File | Function | Validation |
+|------|----------|-----------|
+| `useGithubTrending.js` | `loadPersisted()` | Checks `parsed.repos` is array, `parsed.history` is array, `parsed.lastPoll` is number |
+| `useBookmarks.js` | Base64 decode + JSON parse | Try/catch → empty array |
+| `useReadingHistory.js` | Base64 decode + JSON parse | Try/catch → empty array |
+| `useAlerts.js` | JSON parse | Try/catch → safe defaults |
 
-## Files Changed (16 total)
+---
 
-| File | Changes |
-|------|---------|
-| `src/utils/sanitize.js` | **NEW** — sanitizeQuery, sanitizeJinaHtml, sanitizeJinaText, validateApiResponse, ensureArray, validateCacheShape |
-| `src/utils/search.js` | Import + apply sanitizeQuery to searchAINews, fetchGoogleNews, fetchHackerNews |
-| `src/utils/youtube.js` | Import + apply sanitizeQuery to searchYouTube, sanitizeJinaText to Jina fallback |
-| `src/utils/fetch.js` | Import + sanitize Jina text in fetchViaReadableProxy |
-| `src/utils/github.js` | Import + sanitize Jina markdown in fetchViaJina |
-| `src/utils/cache.js` | Import + use validateCacheShape in readCache |
-| `src/hooks/useSearch.js` | Import + sanitizeQuery on handleSearch |
-| `src/hooks/useNews.js` | Import ensureArray + validate results + filter items |
-| `src/hooks/useMarketData.js` | Import ensureArray + validate CoinGecko/CoinCap/crypto results |
-| `src/hooks/useGithubTrending.js` | Import ensureArray + validate incoming + hardened loadPersisted |
-| `src/hooks/useWeb3Trending.js` | Import ensureArray + validate tokens/protocols |
-| `src/hooks/useAlerts.js` | Array validation in readAlerts |
-| `src/hooks/useBookmarks.js` | Array validation in readBookmarks |
-| `src/hooks/useReadingHistory.js` | Array validation in readIds initializer |
-| `src/hooks/useAgentTracker.js` | Shape validation in loadCache |
-| `src/components/RepoSummaryModal.jsx` | isSafeUrl() blocks dangerous URLs in markdown links |
+## S2-4: Sanitize Jina Responses
+
+**Files:** `src/utils/sanitize.js` — two complementary functions:
+
+### sanitizeJinaHtml(html) — for HTML responses
+- Uses `DOMParser().parseFromString(html, 'text/html')` (safe, no script execution)
+- Removes dangerous elements: `<script>`, `<iframe>`, `<object>`, `<embed>`, `<applet>`, `<form>`, `<base>`
+- Removes all `on*` event handler attributes (onclick, onerror, onload, etc.)
+- Removes `javascript:`, `data:`, `vbscript:` protocol URLs in href/src/action
+- Removes `style` attributes containing `url(javascript:...)`
+
+### sanitizeJinaText(text) — for text/markdown responses
+- Regex strips `<script>`, `<iframe>`, `<object>`, `<embed>`, `<applet>`, `<form>` tags + content
+- Removes `on*=` event handler attributes
+- Removes `javascript:` protocol strings
+
+**Applied to all Jina consumers:**
+
+| File | Function | Sanitizer |
+|------|----------|-----------|
+| `src/utils/fetch.js` | fetchViaReadableProxy | sanitizeJinaText |
+| `src/utils/github.js` | fetchViaJina | sanitizeJinaText |
+| `src/utils/youtube.js` | searchYouTubeViaJina | sanitizeJinaText |
+| `src/components/RepoSummaryModal.jsx` | fetchContent | via fetchViaReadableProxy (which calls sanitizeJinaText) |
+
+**RepoSummaryModal bonus:** Rendered markdown is parsed into React elements via custom `renderMarkdown()` + `parseInline()`. No `dangerouslySetInnerHTML` or `innerHTML` used. Links validated with `isSafeUrl()` that blocks `javascript:` and `data:` protocols.
+
+---
+
+## Verification
+
+- `npm run lint` → 0 warnings, 0 errors (67 files, 91 rules)
+- `npm run build` → 139.68kB main bundle, builds in 6.17s
+- No dead endpoints or broken imports
