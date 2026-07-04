@@ -1,14 +1,15 @@
-# Auditor Run #1 — Data Integrity (2026-07-04)
+# Last Audit — 2026-07-04
 
-## Bugs Fixed
-1. **Web3 RSS Atom parsing broken** — `parseWeb3Rss` only parsed RSS `<item>` tags, missing Atom `<entry>` format. Feeds like Blockworks or Decrypt using Atom returned zero results. Fixed to handle both formats + Atom link/description/date fields.
+## Area: UI/UX Consistency (Run 3)
 
-2. **CORS proxy SPOF** — All 4 RSS sources (Google News, Tech RSS, Web3 RSS) depended solely on `api.allorigins.win`. If that service goes down, 4/6 news sources fail silently. Added `fetchViaCorsProxy` with fallback chain: allorigins → corsproxy.io.
+### Issues Found
+1. **Duplicate formatters across 6 files** — `formatChange`, `formatTVL`, `formatStars`, `formatPrice` each defined locally in 2-3 components
+2. **Inconsistent precision** — `formatChange` used `.toFixed(2)` in LeftSidebar but `.toFixed(1)` in Web3Trending
 
-3. **Redundant text in isAIRelevant** — `fetchTechRSS` passed `${title} ${summary}` as the summary param, making title appear twice in regex check. Fixed to pass title and summary separately.
+### Fix Applied
+- Created `src/utils/formatters.js` — single source of truth for 4 shared formatters
+- Refactored 5 consumers: LeftSidebar, Web3Trending, TrendingTerminal, RepoSummaryModal, AgentTracker
+- Removed ~40 lines of duplicated code
+- Commit: 80197fa
 
-## Commit
-`e1d68d4` — fix: data-integrity — Web3 RSS Atom parsing + CORS proxy fallback chain
-
-## Next Area
-Area 2: Component Quality
+### Build: ✅ pass (132.44kB main) | Lint: ✅ 0 errors

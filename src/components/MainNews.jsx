@@ -4,7 +4,7 @@ import { SourceBadge, SentimentDot } from './SourceBadge';
 import { estimateReadTime } from '../utils/cardUtils';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 
-export const MainNews = memo(function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
+export const MainNews = memo(function MainNews({ news, onOpen, isBookmarked, toggleBookmark, flash, isRead }) {
   const handleClick = useCallback(() => onOpen(news), [onOpen, news]);
   const handleKeyDown = useCallback((e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -35,6 +35,9 @@ export const MainNews = memo(function MainNews({ news, onOpen, isBookmarked, tog
           <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full border ${colorClass}`}>
             {(news.category || 'General').toUpperCase()}
           </span>
+          {!isRead && (
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" aria-label="Unread" />
+          )}
           <SourceBadge source={news.source} size="lg" />
         </div>
         <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} size="lg" />

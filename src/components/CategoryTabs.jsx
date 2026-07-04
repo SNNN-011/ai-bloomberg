@@ -81,7 +81,7 @@ const CATEGORY_ICONS = {
   ),
 };
 
-export const CategoryTabs = memo(function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount }) {
+export const CategoryTabs = memo(function CategoryTabs({ activeCategory, setActiveCategory, bookmarkCount, unreadByCategory }) {
   return (
     <div className="glass glass-highlight bg-white/70 dark:bg-slate-950/60 border-b border-slate-200/40 dark:border-slate-800/30 sticky top-0 z-10">
       <div className="max-w-7xl mx-auto px-3 sm:px-4">
@@ -100,6 +100,9 @@ export const CategoryTabs = memo(function CategoryTabs({ activeCategory, setActi
               {cat}
               {cat === 'Bookmarks' && bookmarkCount > 0 && (
                 <span className="typo-data ml-1.5 px-1.5 py-0.5 bg-cyan-500/30 rounded text-[10px]">{bookmarkCount}</span>
+              )}
+              {cat !== 'Bookmarks' && cat !== 'Compare' && cat !== 'Benchmarks' && cat !== 'Free API Key' && cat !== 'Agent Tracker' && unreadByCategory[cat] > 0 && (
+                <span className="typo-data ml-1.5 px-1.5 py-0.5 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded text-[10px]">{unreadByCategory[cat]}</span>
               )}
             </button>
           ))}

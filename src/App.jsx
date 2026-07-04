@@ -55,6 +55,7 @@ function App() {
     refreshCountdown, fetchNews, NEWS_REFRESH_INTERVAL,
   } = useNews();
   const { searchQuery, setSearchQuery, handleSearch } = useSearch(fetchNews);
+  const { markRead, isRead, readIds } = useReadingHistory();
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedNews, setSelectedNews] = useState(null);
   const [selectedRepo, setSelectedRepo] = useState(null);
@@ -70,6 +71,27 @@ function App() {
       return next;
     });
   }, []);
+
+  // Reading history — mark article as read when opened
+  const handleOpenNews = useCallback((newsItem) => {
+    if (newsItem?.id) markRead(newsItem.id);
+    setSelectedNews(newsItem);
+  }, [markRead]);
+
+  // Unread counts per category (for badge on category tabs)
+  const unreadByCategory = useMemo(() => {
+    if (!news.length) return {};
+    const counts = {};
+    for (const item of news) {
+      const cat = item.category || 'General';
+      if (!isRead(item.id)) {
+        counts[cat] = (counts[cat] || 0) + 1;
+      }
+    }
+    // "All" is total unread across all categories
+    counts['All'] = Object.values(counts).reduce((a, b) => a + b, 0);
+    return counts;
+  }, [news, readIds]);
 
   // Mobile drawer state
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -171,18 +193,11 @@ function App() {
   const keyboardRefresh = useCallback(() => fetchNews(searchQuery), [fetchNews, searchQuery]);
   const { selectedIndex, showHelp, setShowHelp } = useKeyboardNav({
     articles: gridArticles,
-    onOpen: setSelectedNews,
+    onOpen: handleOpenNews,
     onClose: () => setSelectedNews(null),
     onRefresh: keyboardRefresh,
     isModalOpen: !!selectedNews,
   });
-
-  // Reading history — mark articles as read when opened
-  const { isRead, markRead } = useReadingHistory();
-  const openArticle = useCallback((item) => {
-    markRead(item.id);
-    setSelectedNews(item);
-  }, [markRead]);
 
   return (
     <>
@@ -204,7 +219,7 @@ function App() {
         <Ticker items={tickerItems} status={tickerStatus} lastUpdate={tickerLastUpdate} />
       </ErrorBoundary>
       <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} loading={loading} filters={filters} onFiltersChange={setFilters} />
-      <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} bookmarkCount={bookmarks.length} />
+      <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} bookmarkCount={bookmarks.length} unreadByCategory={unreadByCategory} />
 
       <main className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-3 ambient-glow">
         <div className="grid grid-cols-1 gap-3">
@@ -301,9 +316,10 @@ function App() {
             {!isSpecialView && showHero && (
               <HeroSection
                 news={displayedNews}
-                onOpen={setSelectedNews}
+                onOpen={handleOpenNews}
                 isBookmarked={isBookmarked}
                 toggleBookmark={toggleBookmark}
+                isRead={isRead}
               />
             )}
 
@@ -311,10 +327,11 @@ function App() {
             {!isSpecialView && !showHero && mainNews && (
               <MainNews
                 news={mainNews}
-                onOpen={setSelectedNews}
+                onOpen={handleOpenNews}
                 isBookmarked={isBookmarked(mainNews.id)}
                 toggleBookmark={toggleBookmark}
                 flash={newsFlash}
+                isRead={isRead(mainNews.id)}
               />
             )}
 
@@ -324,10 +341,11 @@ function App() {
                   <div key={item.id} data-nav-index={idx} className={idx === selectedIndex ? 'ring-2 ring-cyan-500/60 rounded-xl' : ''}>
                     <NewsCard
                       news={item}
-                      onOpen={setSelectedNews}
+                      onOpen={handleOpenNews}
                       isBookmarked={isBookmarked(item.id)}
                       toggleBookmark={toggleBookmark}
                       flash={newsFlash}
+                      isRead={isRead(item.id)}
                     />
                   </div>
                 ))}

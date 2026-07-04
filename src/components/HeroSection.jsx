@@ -16,7 +16,7 @@ const HERO_GRADIENTS = {
   'AI Agents': 'from-cyan-600/20 via-cyan-500/10 to-transparent',
 };
 
-export const HeroSection = memo(function HeroSection({ news, onOpen, isBookmarked, toggleBookmark }) {
+export const HeroSection = memo(function HeroSection({ news, onOpen, isBookmarked, toggleBookmark, isRead }) {
   const heroItems = useMemo(() => {
     if (!news || news.length === 0) return [];
     // Pick top 3 by relevance (points + comments*2) or recency
@@ -44,6 +44,7 @@ export const HeroSection = memo(function HeroSection({ news, onOpen, isBookmarke
           onOpen={onOpen}
           isBookmarked={isBookmarked(primary.id)}
           toggleBookmark={toggleBookmark}
+          isRead={isRead ? isRead(primary.id) : true}
         />
         {/* Secondary cards — stacked in 2 cols */}
         <div className="col-span-2 flex flex-col gap-3">
@@ -54,6 +55,7 @@ export const HeroSection = memo(function HeroSection({ news, onOpen, isBookmarke
               onOpen={onOpen}
               isBookmarked={isBookmarked(item.id)}
               toggleBookmark={toggleBookmark}
+              isRead={isRead ? isRead(item.id) : true}
             />
           ))}
         </div>
@@ -68,6 +70,7 @@ export const HeroSection = memo(function HeroSection({ news, onOpen, isBookmarke
             onOpen={onOpen}
             isBookmarked={isBookmarked(item.id)}
             toggleBookmark={toggleBookmark}
+            isRead={isRead ? isRead(item.id) : true}
           />
         ))}
       </div>
@@ -75,7 +78,7 @@ export const HeroSection = memo(function HeroSection({ news, onOpen, isBookmarke
   );
 });
 
-function HeroCardLarge({ news, onOpen, isBookmarked, toggleBookmark }) {
+function HeroCardLarge({ news, onOpen, isBookmarked, toggleBookmark, isRead }) {
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
   const gradientClass = HERO_GRADIENTS[news.category] || HERO_GRADIENTS.General;
   const readTime = estimateReadTime(news.summary);
@@ -103,6 +106,9 @@ function HeroCardLarge({ news, onOpen, isBookmarked, toggleBookmark }) {
             <span className={`typo-label text-[9px] px-2 py-0.5 rounded-full border ${colorClass}`}>
               {(news.category || 'General').toUpperCase()}
             </span>
+            {!isRead && (
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" aria-label="Unread" />
+            )}
             <SourceBadge source={news.source} size="lg" />
           </div>
           <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} size="lg" />
@@ -139,7 +145,7 @@ function HeroCardLarge({ news, onOpen, isBookmarked, toggleBookmark }) {
   );
 }
 
-function HeroCardSmall({ news, onOpen, isBookmarked, toggleBookmark }) {
+function HeroCardSmall({ news, onOpen, isBookmarked, toggleBookmark, isRead }) {
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
   const gradientClass = HERO_GRADIENTS[news.category] || HERO_GRADIENTS.General;
   const readTime = estimateReadTime(news.summary);
@@ -159,6 +165,9 @@ function HeroCardSmall({ news, onOpen, isBookmarked, toggleBookmark }) {
             <span className={`typo-label text-[8px] px-1.5 py-0.5 rounded-full border ${colorClass}`}>
               {(news.category || 'General').toUpperCase()}
             </span>
+            {!isRead && (
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" aria-label="Unread" />
+            )}
             <SourceBadge source={news.source} />
           </div>
           <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} />
@@ -195,7 +204,7 @@ function HeroCardSmall({ news, onOpen, isBookmarked, toggleBookmark }) {
   );
 }
 
-function HeroCardMobile({ news, onOpen, isBookmarked, toggleBookmark }) {
+function HeroCardMobile({ news, onOpen, isBookmarked, toggleBookmark, isRead }) {
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
   const gradientClass = HERO_GRADIENTS[news.category] || HERO_GRADIENTS.General;
 

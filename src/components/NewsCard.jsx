@@ -4,7 +4,7 @@ import { CATEGORY_COLORS } from '../utils/categoryColors';
 import { SourceBadge, SentimentDot } from './SourceBadge';
 import { estimateReadTime } from '../utils/cardUtils';
 
-export const NewsCard = memo(function NewsCard({ news, onOpen, isBookmarked, toggleBookmark, flash }) {
+export const NewsCard = memo(function NewsCard({ news, onOpen, isBookmarked, toggleBookmark, flash, isRead }) {
   const colorClass = CATEGORY_COLORS[news.category] || CATEGORY_COLORS.General;
   const readTime = estimateReadTime(news.summary);
 
@@ -17,9 +17,14 @@ export const NewsCard = memo(function NewsCard({ news, onOpen, isBookmarked, tog
     >
       {/* Top: category + bookmark */}
       <div className="flex items-center justify-between gap-2 mb-2.5">
-        <span className={`typo-label text-[9px] px-2 py-0.5 rounded-full border ${colorClass}`}>
-          {(news.category || 'General').toUpperCase()}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={`typo-label text-[9px] px-2 py-0.5 rounded-full border ${colorClass}`}>
+            {(news.category || 'General').toUpperCase()}
+          </span>
+          {!isRead && (
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" aria-label="Unread" />
+          )}
+        </div>
         <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} />
       </div>
 
