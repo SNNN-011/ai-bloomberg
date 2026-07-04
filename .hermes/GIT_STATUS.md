@@ -1,8 +1,6 @@
-# Git Status — 2026-07-04T22:00:00Z
+# Git Status — 2026-07-04
 
-Working tree clean. No uncommitted changes.
+Uncommitted changes:
+- M .hermes/AUDITOR_STATE.json
 
-```
-$ git status --short
-(empty)
-```
+No auto-commit performed (leave for human decision).

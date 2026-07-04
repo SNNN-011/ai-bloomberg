@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 import { fetchArticle } from '../utils/articleFetcher';
+import { ShareButton } from './ShareButton';
 
 export function NewsDetailModal({ news, onClose, isBookmarked, toggleBookmark }) {
   const [article, setArticle] = useState(null);
@@ -63,6 +64,7 @@ export function NewsDetailModal({ news, onClose, isBookmarked, toggleBookmark })
             <span className="text-xs text-slate-500">{fullDate}</span>
           </div>
           <div className="flex items-center gap-2">
+            <ShareButton news={news} size="lg" />
             <button
               onClick={() => toggleBookmark(news)}
               className={`p-2 rounded-lg transition-colors ${

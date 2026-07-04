@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { BookmarkButton } from './BookmarkButton';
+import { ShareButton } from './ShareButton';
 import { CATEGORY_COLORS } from '../utils/categoryColors';
 import { SourceBadge, SentimentDot } from './SourceBadge';
 import { estimateReadTime } from '../utils/cardUtils';
@@ -25,7 +26,10 @@ export const NewsCard = memo(function NewsCard({ news, onOpen, isBookmarked, tog
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" aria-label="Unread" />
           )}
         </div>
-        <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} />
+        <div className="flex items-center gap-1">
+          <ShareButton news={news} />
+          <BookmarkButton isBookmarked={isBookmarked} onToggle={() => toggleBookmark(news)} />
+        </div>
       </div>
 
       {/* Title — larger, better typography */}
