@@ -55,10 +55,12 @@ export function useYouTubePlayer() {
   const [duration, setDuration] = useState(0);
   const [apiReady, setApiReady] = useState(false);
   const [playerError, setPlayerError] = useState(null);
+  const [videoTitle, setVideoTitle] = useState('');
 
   const playerRef = useRef(null);
   const containerRef = useRef(null);
   const progressInterval = useRef(null);
+  const apiLoadTriggered = useRef(false);
 
   // Persist enabled state
   useEffect(() => {
@@ -70,16 +72,17 @@ export function useYouTubePlayer() {
     try { localStorage.setItem('yt-player-volume', String(volume)); } catch { /* noop */ }
   }, [volume]);
 
-  // Load YouTube IFrame API
+  // BUG 6: Only load YouTube IFrame API when enabled AND a video is actually needed
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !videoId || apiLoadTriggered.current) return;
+    apiLoadTriggered.current = true;
     let cancelled = false;
     loadYouTubeAPI().then(() => {
       if (cancelled) return;
       setApiReady(true);
     });
     return () => { cancelled = true; };
-  }, [enabled]);
+  }, [enabled, videoId]);
 
   // Create / update player when videoId changes and API is ready
   useEffect(() => {
@@ -94,6 +97,7 @@ export function useYouTubePlayer() {
     }
 
     setPlayerError(null);
+    setVideoTitle('');
 
     const player = new YT.Player(containerRef.current, {
       videoId,
@@ -113,6 +117,13 @@ export function useYouTubePlayer() {
           player.setVolume(volume);
           setDuration(player.getDuration() || 0);
           setPlaying(true);
+
+          // BUG 5: Fetch video title
+          try {
+            const data = player.getVideoData();
+            if (data && data.title) setVideoTitle(data.title);
+          } catch { /* noop */ }
+
           // Start progress tracking
           clearInterval(progressInterval.current);
           progressInterval.current = setInterval(() => {
@@ -120,6 +131,9 @@ export function useYouTubePlayer() {
               if (player && player.getCurrentTime) {
                 setCurrentTime(player.getCurrentTime() || 0);
                 setDuration(player.getDuration() || 0);
+                // Periodically refresh title in case it wasn't available on first check
+                const data = player.getVideoData();
+                if (data && data.title && !videoTitle) setVideoTitle(data.title);
               }
             } catch { /* noop */ }
           }, 500);
@@ -127,8 +141,16 @@ export function useYouTubePlayer() {
         onStateChange: (e) => {
           setPlaying(e.data === YT.PlayerState.PLAYING);
         },
-        onError: () => {
-          setPlayerError('Failed to load video');
+        // BUG 7: Specific error messages
+        onError: (e) => {
+          const messages = {
+            2: 'Invalid video ID',
+            5: 'Video cannot be played in embedded player',
+            100: 'Video not found or removed',
+            101: 'Embedding disabled by video owner',
+            150: 'Embedding disabled by video owner',
+          };
+          setPlayerError(messages[e.data] || `Playback error (code ${e.data})`);
         },
       },
     });
@@ -189,6 +211,7 @@ export function useYouTubePlayer() {
     setPlaying(false);
     setCurrentTime(0);
     setDuration(0);
+    setVideoTitle('');
     clearInterval(progressInterval.current);
     if (playerRef.current) {
       try { playerRef.current.destroy(); } catch { /* noop */ }
@@ -207,6 +230,7 @@ export function useYouTubePlayer() {
     // State
     enabled, minimized, videoId, inputUrl, playing,
     volume, currentTime, duration, apiReady, playerError,
+    videoTitle,
     // Refs
     containerRef,
     // Actions

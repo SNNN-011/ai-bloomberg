@@ -28,10 +28,11 @@ export default function YouTubeSearch({ onSelect, initialQuery }) {
     setHasSearched(true);
 
     try {
-      const items = await searchYouTube(q);
+      const items = await searchYouTube(q, 20, abortRef.current?.signal);
       setResults(items);
       if (items.length === 0) setError('No videos found. Try a different search.');
     } catch (err) {
+      if (err.name === 'AbortError') return; // intentional abort, don't update UI
       setError(err.message || 'Search failed');
       setResults([]);
     } finally {
@@ -171,11 +172,15 @@ export default function YouTubeSearch({ onSelect, initialQuery }) {
                       e.target.src = `https://i.ytimg.com/vi/${video.videoId}/default.jpg`;
                     }}
                   />
-                  {video.duration && (
+                  {video.duration ? (
                     <span className="absolute bottom-0.5 right-0.5 px-1 py-0.5 text-[9px] font-medium bg-black/80 text-white rounded">
                       {video.duration}
                     </span>
-                  )}
+                  ) : video.durationSeconds === 0 && !video.duration ? (
+                    <span className="absolute bottom-0.5 right-0.5 px-1 py-0.5 text-[9px] font-medium bg-black/60 text-white/70 rounded">
+                      ?
+                    </span>
+                  ) : null}
                   {/* Play overlay on hover */}
                   <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
                     <svg className="w-6 h-6 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
