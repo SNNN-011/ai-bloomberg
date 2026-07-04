@@ -91,11 +91,29 @@ function parseGoogleNewsRss(xmlText) {
   }).filter(n => n.title && n.url);
 }
 
+// CORS proxy chain — try primary, fallback to secondary
+const CORS_PROXIES = [
+  (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+];
+
+async function fetchViaCorsProxy(targetUrl, timeout = 15000) {
+  let lastErr;
+  for (const makeProxyUrl of CORS_PROXIES) {
+    try {
+      const proxyUrl = makeProxyUrl(targetUrl);
+      const res = await fetchWithTimeout(proxyUrl, {}, timeout);
+      return res;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
 async function fetchGoogleNews(query) {
   const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query + ' when:5d')}&hl=en-US&gl=US&ceid=US:en`;
-  // Use allorigins CORS proxy to fetch raw XML, parse natively (no rss2json dependency)
-  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`;
-  const res = await fetchWithTimeout(proxyUrl, {}, 15000);
+  const res = await fetchViaCorsProxy(rssUrl);
   const xmlText = await res.text();
   if (!xmlText.includes('<item')) throw new Error('Google News: invalid RSS response');
   return parseGoogleNewsRss(xmlText);
@@ -211,16 +229,11 @@ async function fetchTechRSS() {
   const picks = shuffled.slice(0, 2);
 
   const results = await Promise.allSettled(picks.map(async (feed) => {
-    // Use allorigins CORS proxy + direct XML parsing (no rss2json dependency)
-    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
-    const res = await fetchWithTimeout(proxyUrl, {}, 15000);
+    const res = await fetchViaCorsProxy(feed.url, 15000);
     const xmlText = await res.text();
     if (!xmlText.includes('<item') && !xmlText.includes('<entry')) return [];
     const items = parseTechRss(xmlText, feed.name);
-    return items.filter(item => {
-      const text = `${item.title} ${item.summary}`;
-      return isAIRelevant(item.title, text);
-    });
+    return items.filter(item => isAIRelevant(item.title, item.summary));
   }));
 
   const merged = [];
@@ -306,7 +319,8 @@ const WEB3_RSS_FEEDS = [
 function parseWeb3Rss(xmlText, sourceName) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(xmlText, 'application/xml');
-  const items = doc.querySelectorAll('item');
+  // Handle both RSS (<item>) and Atom (<entry>) formats
+  const items = doc.querySelectorAll('item, entry');
 
   return Array.from(items).slice(0, 15).map(item => {
     const getText = (tag) => {
@@ -315,9 +329,14 @@ function parseWeb3Rss(xmlText, sourceName) {
     };
 
     const title = getText('title').replace(/\s+/g, ' ').trim();
-    const link = getText('link');
-    const pubDate = getText('pubDate');
-    const descRaw = getText('description');
+    // RSS uses <link>, Atom uses <link href="...">
+    const linkEl = item.getElementsByTagName('link')[0];
+    let link = '';
+    if (linkEl) {
+      link = linkEl.textContent.trim() || linkEl.getAttribute('href') || '';
+    }
+    const pubDate = getText('pubDate') || getText('published') || getText('updated');
+    const descRaw = getText('description') || getText('content') || getText('summary');
     const summary = stripHtml(descRaw).slice(0, 280);
     const date = pubDate ? new Date(pubDate) : new Date();
 
@@ -342,8 +361,7 @@ async function fetchWeb3RSS() {
 
   const results = await Promise.allSettled(
     picked.map(async (feed) => {
-      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
-      const res = await fetchWithTimeout(proxyUrl, {}, 15000);
+      const res = await fetchViaCorsProxy(feed.url, 15000);
       const xml = await res.text();
       if (!xml.includes('<item') && !xml.includes('<entry')) return [];
       return parseWeb3Rss(xml, feed.name);
