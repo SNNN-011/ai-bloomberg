@@ -1,6 +1,7 @@
 import { memo, useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 
 const YouTubeSearch = lazy(() => import('./YouTubeSearch'));
+const YouTubePresets = lazy(() => import('./YouTubePresets'));
 
 function formatTime(seconds) {
   if (!seconds || seconds < 0) return '0:00';
@@ -88,6 +89,7 @@ export const YouTubePlayer = memo(function YouTubePlayer({
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [searchMode, setSearchMode] = useState(false);
+  const [presetQuery, setPresetQuery] = useState(null);
   const panelRef = useRef(null);
 
   // Drag handlers
@@ -118,8 +120,19 @@ export const YouTubePlayer = memo(function YouTubePlayer({
 
   const handleSearchSelect = useCallback((videoId) => {
     setSearchMode(false);
+    setPresetQuery(null);
     loadVideo(videoId);
   }, [loadVideo]);
+
+  // Preset handlers
+  const handlePresetVideo = useCallback((videoId) => {
+    loadVideo(videoId);
+  }, [loadVideo]);
+
+  const handlePresetSearch = useCallback((query) => {
+    setPresetQuery(query);
+    setSearchMode(true);
+  }, []);
 
   if (!enabled) return null;
 
@@ -171,7 +184,7 @@ export const YouTubePlayer = memo(function YouTubePlayer({
                     <div className="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
                   </div>
                 }>
-                  <YouTubeSearch onSelect={handleSearchSelect} onClose={() => setSearchMode(false)} />
+                  <YouTubeSearch onSelect={handleSearchSelect} onClose={() => { setSearchMode(false); setPresetQuery(null); }} initialQuery={presetQuery} />
                 </Suspense>
               </div>
             ) : (
@@ -208,6 +221,12 @@ export const YouTubePlayer = memo(function YouTubePlayer({
                   </svg>
                   Search YouTube
                 </button>
+
+                {/* Preset channels */}
+                <div className="pt-1 border-t border-slate-200/60 dark:border-white/[0.04]">
+                  <p className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 font-semibold">Quick Picks</p>
+                  <YouTubePresets onSelect={handlePresetVideo} onSearch={handlePresetSearch} />
+                </div>
 
                 {playerError && (
                   <p className="text-[11px] text-red-500 dark:text-red-400">{playerError}</p>

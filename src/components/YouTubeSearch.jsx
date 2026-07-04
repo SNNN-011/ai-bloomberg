@@ -3,21 +3,17 @@ import { searchYouTube, SUGGESTED_CHANNELS } from '../utils/youtube';
 
 /**
  * YouTube search panel — embedded inside YouTubePlayer.
- * Props: onSelect(videoId)
+ * Props: onSelect(videoId), initialQuery (optional — auto-searches on mount)
  */
-export default function YouTubeSearch({ onSelect }) {
-  const [query, setQuery] = useState('');
+export default function YouTubeSearch({ onSelect, initialQuery }) {
+  const [query, setQuery] = useState(initialQuery || '');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [hasSearched, setHasSearched] = useState(false);
   const inputRef = useRef(null);
   const abortRef = useRef(null);
-
-  // Auto-focus search input
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  const initialSearchDone = useRef(false);
 
   const doSearch = useCallback(async (searchQuery) => {
     const q = searchQuery.trim();
@@ -42,6 +38,19 @@ export default function YouTubeSearch({ onSelect }) {
       setLoading(false);
     }
   }, []);
+
+  // Auto-focus search input (skip if initialQuery — already has text)
+  useEffect(() => {
+    if (!initialQuery) inputRef.current?.focus();
+  }, [initialQuery]);
+
+  // Auto-search on mount if initialQuery provided
+  useEffect(() => {
+    if (initialQuery && !initialSearchDone.current) {
+      initialSearchDone.current = true;
+      doSearch(initialQuery);
+    }
+  }, [initialQuery, doSearch]);
 
   const handleSubmit = (e) => {
     e.preventDefault();

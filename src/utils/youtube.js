@@ -25,7 +25,7 @@ export const SUGGESTED_CHANNELS = [
   { name: 'The Defiant', query: 'The Defiant DeFi news', icon: '🛡️' },
   { name: 'Lex Fridman', query: 'Lex Fridman AI podcast', icon: '🎙️' },
   { name: 'All About AI', query: 'All About AI latest', icon: '🤖' },
-  { name: 'a]6z crypto', query: 'a16z crypto web3', icon: '🔗' },
+  { name: 'a16z crypto', query: 'a16z crypto web3', icon: '🔗' },
 ];
 
 /**
