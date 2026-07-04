@@ -154,7 +154,7 @@ export const YouTubePlayer = memo(function YouTubePlayer({
   if (!videoId) {
     return (
       <div
-        className="fixed bottom-4 right-4 z-40"
+        className="fixed bottom-4 right-4 z-[60]"
         style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
       >
         <div
@@ -260,7 +260,7 @@ export const YouTubePlayer = memo(function YouTubePlayer({
   if (minimized) {
     return (
       <div
-        className="fixed bottom-4 right-4 z-40"
+        className="fixed bottom-4 right-4 z-[60]"
         style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
       >
         <MiniPlayer
@@ -280,7 +280,7 @@ export const YouTubePlayer = memo(function YouTubePlayer({
   // Full player
   return (
     <div
-      className="fixed bottom-4 right-4 z-40"
+      className="fixed bottom-4 right-4 z-[60]"
       style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
     >
       <div
