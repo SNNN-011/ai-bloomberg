@@ -5,6 +5,7 @@ import { readCache, writeCache } from './cache';
 import { formatRelativeTime } from './date';
 import { stripHtml, hashId } from './text';
 import { fetchWithTimeout, fetchWithRetry } from './fetch';
+import { CATEGORY_KEYWORDS, CORS_PROXIES } from '../lib/constants';
 
 const CACHE_KEY = 'ai-bloomberg-news-cache';
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes (was 10)
@@ -19,17 +20,6 @@ const QUERY_POOLS = {
   news: ['AI news today', 'artificial intelligence latest', 'AI regulation policy'],
   trending: ['AI product launch release', 'generative AI creative', 'AI robotics autonomous'],
   web3: ['Web3 blockchain DeFi', 'crypto Ethereum Solana', 'NFT DAO token governance'],
-};
-
-const CATEGORY_KEYWORDS = {
-  Models: ['gpt', 'claude', 'gemini', 'llama', 'mistral', 'model', 'llm', 'foundation model', 'multimodal', 'diffusion', 'sora', 'midjourney', 'stable diffusion', 'qwen', 'deepseek'],
-  Companies: ['openai', 'anthropic', 'google', 'microsoft', 'meta', 'nvidia', 'apple', 'amazon', 'tesla', 'xai', 'deepmind', 'mistral ai', 'hugging face', 'cohere', 'startup', 'funding', 'acquisition', 'ipo', 'samsung', 'intel'],
-  Research: ['research', 'paper', 'arxiv', 'study', 'benchmark', 'scaling', 'training', 'fine-tune', 'rlhf', 'breakthrough', 'discover', 'science'],
-  Tools: ['tool', 'app', 'release', 'launch', 'available', 'open source', 'github', 'sdk', 'api', 'framework', 'library', 'plugin', 'extension', 'agent'],
-  Policy: ['policy', 'regulation', 'law', 'lawsuit', 'ban', 'safety', 'ethics', 'government', 'congress', 'eu ai act', 'copyright', 'privacy', 'bias'],
-  Web3: ['web3', 'blockchain', 'defi', 'nft', 'dao', 'token', 'ethereum', 'solana', 'crypto', 'bitcoin', 'l2', 'layer 2', 'smart contract', 'dapp', 'wallet', 'staking', 'airdrop', 'dex', 'amm'],
-  'AI Agents': ['ai agent', 'agent framework', 'langchain', 'autogpt', 'crewai', 'agentgpt', 'autonomous agent', 'tool use', 'function calling', 'agent memory', 'multi-agent', 'agent orchestration'],
-  DeFi: ['defi', 'yield farming', 'liquidity pool', 'amm', 'dex', 'uniswap', 'aave', 'compound', 'maker', 'curve', 'lending protocol', 'flash loan', 'tvl', 'total value locked', 'swap', 'vault'],
 };
 
 // Track last used query index per session
@@ -90,12 +80,6 @@ function parseGoogleNewsRss(xmlText) {
     };
   }).filter(n => n.title && n.url);
 }
-
-// CORS proxy chain — try primary, fallback to secondary
-const CORS_PROXIES = [
-  (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-  (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-];
 
 async function fetchViaCorsProxy(targetUrl, timeout = 15000) {
   let lastErr;

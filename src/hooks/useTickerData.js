@@ -7,46 +7,18 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { readCache, writeCache } from '../utils/cache';
 import { fetchWithRetry } from '../utils/fetch';
+import { CRYPTO_IDS, AI_STOCKS, SENTIMENT_WORDS } from '../lib/constants';
 
 const CACHE_KEY = 'ai-bloomberg-ticker';
 const CACHE_TTL = 60 * 1000; // 60 seconds (real-time feel)
 const POLL_INTERVAL = 60 * 1000; // 60s polling
 
-// ── Crypto assets for ticker ────────────────────────────────────────────────
-const CRYPTO_ASSETS = [
-  { id: 'bitcoin', symbol: 'BTC', coincap: 'bitcoin' },
-  { id: 'ethereum', symbol: 'ETH', coincap: 'ethereum' },
-  { id: 'solana', symbol: 'SOL', coincap: 'solana' },
-  { id: 'binancecoin', symbol: 'BNB', coincap: 'binance-coin' },
-  { id: 'ripple', symbol: 'XRP', coincap: 'xrp' },
-  { id: 'cardano', symbol: 'ADA', coincap: 'cardano' },
-  { id: 'dogecoin', symbol: 'DOGE', coincap: 'dogecoin' },
-  { id: 'avalanche-2', symbol: 'AVAX', coincap: 'avalanche' },
-];
-
-// ── AI companies for stock sentiment ────────────────────────────────────────
-const AI_STOCKS = [
-  { symbol: 'NVDA', name: 'NVIDIA', aliases: ['nvidia', 'cuda', 'h100', 'b200', 'blackwell'] },
-  { symbol: 'MSFT', name: 'Microsoft', aliases: ['microsoft', 'azure ai', 'copilot'] },
-  { symbol: 'GOOGL', name: 'Alphabet', aliases: ['google', 'deepmind', 'gemini', 'alphabet'] },
-  { symbol: 'META', name: 'Meta', aliases: ['meta', 'llama', 'meta ai'] },
-  { symbol: 'AAPL', name: 'Apple', aliases: ['apple', 'apple intelligence'] },
-  { symbol: 'AMZN', name: 'Amazon', aliases: ['amazon', 'aws ai', 'bedrock'] },
-  { symbol: 'TSLA', name: 'Tesla', aliases: ['tesla', 'optimus', 'fsd'] },
-  { symbol: 'AMD', name: 'AMD', aliases: ['amd', 'ryzen', 'instinct'] },
-];
-
-const SENTIMENT_WORDS = {
-  pos: ['surge', 'rally', 'gain', 'rise', 'jump', 'soar', 'boom', 'profit', 'record', 'upgrade', 'outperform', 'beat', 'strong', 'bullish', 'growth', 'partner', 'launch', 'invest', 'acquire', 'milestone'],
-  neg: ['drop', 'fall', 'decline', 'crash', 'loss', 'downgrade', 'underperform', 'miss', 'weak', 'bearish', 'layoff', 'sue', 'ban', 'risk', 'concern', 'hack', 'delay', 'fail'],
-};
-
 // ── Fetch crypto from CoinGecko (primary) ──────────────────────────────────
 async function fetchCryptoCoinGecko() {
-  const ids = CRYPTO_ASSETS.map(c => c.id).join(',');
+  const ids = CRYPTO_IDS.map(c => c.id).join(',');
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`;
   const data = await fetchWithRetry(url);
-  return CRYPTO_ASSETS.map(c => {
+  return CRYPTO_IDS.map(c => {
     const d = data[c.id] || {};
     const price = d.usd || 0;
     const change = d.usd_24h_change || 0;
@@ -69,7 +41,7 @@ async function fetchCryptoCoinCap() {
   const items = data?.data || [];
   const map = {};
   for (const item of items) map[item.id] = item;
-  return CRYPTO_ASSETS.map(c => {
+  return CRYPTO_IDS.map(c => {
     const d = map[c.coincap] || {};
     const price = parseFloat(d.priceUsd) || 0;
     const change = parseFloat(d.changePercent24Hr) || 0;

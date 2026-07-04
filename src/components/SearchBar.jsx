@@ -1,10 +1,6 @@
 import { memo, useState } from 'react';
+import { NEWS_SOURCES, NEWS_CATEGORIES } from '../lib/constants';
 
-const SOURCES = [
-  'Google News', 'Hacker News', 'Reddit', 'arXiv',
-  'TechCrunch', 'MIT Tech Review', 'The Verge', 'Ars Technica',
-  'CoinDesk', 'The Block', 'Decrypt', 'Blockworks',
-];
 const TIME_RANGES = [
   { label: 'All', value: 'all' },
   { label: '24h', value: '24h' },
@@ -16,13 +12,12 @@ const SORT_OPTIONS = [
   { label: 'Oldest', value: 'oldest' },
   { label: 'Relevance', value: 'relevance' },
 ];
-const FILTER_CATEGORIES = ['Models', 'Companies', 'Research', 'Tools', 'Policy', 'Web3', 'AI Agents', 'General'];
 
 export const SearchBar = memo(function SearchBar({ searchQuery, setSearchQuery, onSearch, loading, filters, onFiltersChange }) {
   const [showFilters, setShowFilters] = useState(false);
 
   const activeFilterCount = [
-    filters?.sources?.length > 0 && filters.sources.length < SOURCES.length,
+    filters?.sources?.length > 0 && filters.sources.length < NEWS_SOURCES.length,
     filters?.timeRange !== 'all',
     filters?.sort !== 'newest',
     filters?.categoryFilter && filters.categoryFilter !== 'all',
@@ -39,7 +34,7 @@ export const SearchBar = memo(function SearchBar({ searchQuery, setSearchQuery, 
     onFiltersChange({ sources: null, timeRange: 'all', sort: 'newest', categoryFilter: 'all' });
   };
 
-  const allSourcesSelected = !filters?.sources || filters.sources.length === 0 || filters.sources.length === SOURCES.length;
+  const allSourcesSelected = !filters?.sources || filters.sources.length === 0 || filters.sources.length === NEWS_SOURCES.length;
 
   return (
     <div className="glass glass-highlight bg-white/60 dark:bg-slate-900/40 border-b border-slate-200/40 dark:border-slate-800/30">
@@ -110,7 +105,7 @@ export const SearchBar = memo(function SearchBar({ searchQuery, setSearchQuery, 
               >
                 All
               </button>
-              {FILTER_CATEGORIES.map(cat => (
+              {NEWS_CATEGORIES.map(cat => (
                 <button
                   key={cat}
                   onClick={() => onFiltersChange({ ...filters, categoryFilter: cat })}
@@ -138,7 +133,7 @@ export const SearchBar = memo(function SearchBar({ searchQuery, setSearchQuery, 
               >
                 All
               </button>
-              {SOURCES.map(src => {
+              {NEWS_SOURCES.map(src => {
                 const active = filters?.sources && filters.sources.includes(src);
                 return (
                   <button

@@ -1,10 +1,5 @@
 import { memo } from 'react';
-
-const CATEGORIES = [
-  'All', 'Models', 'Companies', 'Research', 'Tools', 'Policy',
-  'Web3', 'AI Agents', 'DeFi',
-  'Bookmarks', 'Compare', 'Benchmarks', 'Free API Key', 'HF Models', 'Agent Tracker',
-];
+import { ALL_CATEGORIES } from '../lib/constants';
 
 // Inline SVG icons for categories (16x16, currentColor)
 const CATEGORY_ICONS = {
@@ -91,7 +86,7 @@ export const CategoryTabs = memo(function CategoryTabs({ activeCategory, setActi
     <div className="glass glass-highlight bg-white/70 dark:bg-slate-950/60 border-b border-slate-200/40 dark:border-slate-800/30 sticky top-0 z-10">
       <div className="max-w-7xl mx-auto px-3 sm:px-4">
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-2">
-          {CATEGORIES.map((cat) => (
+          {ALL_CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}

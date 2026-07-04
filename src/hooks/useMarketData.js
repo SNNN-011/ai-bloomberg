@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { readCache, writeCache } from '../utils/cache';
 import { fetchWithRetry } from '../utils/fetch';
+import { CRYPTO_IDS, L1L2_CHAINS, AI_STOCKS } from '../lib/constants';
 
 const CACHE_KEY = 'ai-bloomberg-market';
 const CACHE_TTL = 10 * 60 * 1000; // 10 min (was 5)
@@ -11,36 +12,8 @@ const GAS_CACHE_TTL = 2 * 60 * 1000; // 2 min (gas changes fast)
 const FOREX_CACHE_KEY = 'ai-bloomberg-forex';
 const FOREX_CACHE_TTL = 60 * 60 * 1000; // 1 hour (forex changes slowly)
 
-const CRYPTO_IDS = [
-  { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', coincap: 'bitcoin' },
-  { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', coincap: 'ethereum' },
-  { id: 'solana', symbol: 'SOL', name: 'Solana', coincap: 'solana' },
-  { id: 'binancecoin', symbol: 'BNB', name: 'BNB', coincap: 'binance-coin' },
-  { id: 'ripple', symbol: 'XRP', name: 'XRP', coincap: 'xrp' },
-  { id: 'cardano', symbol: 'ADA', name: 'Cardano', coincap: 'cardano' },
-  { id: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', coincap: 'dogecoin' },
-  { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', coincap: 'avalanche' },
-  { id: 'matic-network', symbol: 'POL', name: 'Polygon', coincap: 'polygon' },
-  { id: 'arbitrum', symbol: 'ARB', name: 'Arbitrum', coincap: 'arbitrum' },
-  { id: 'optimism', symbol: 'OP', name: 'Optimism', coincap: 'optimism' },
-];
 
-// L1/L2 chains for dedicated DeFi TVL display
-const L1L2_CHAINS = [
-  'Ethereum', 'Solana', 'Avalanche', 'Polygon', 'Arbitrum',
-  'Optimism', 'BSC', 'Base', 'Sui', 'Aptos',
-];
 
-const STOCK_COMPANIES = [
-  { symbol: 'NVDA', name: 'NVIDIA', aliases: ['nvidia', 'cuda', 'h100', 'b200', 'blackwell'] },
-  { symbol: 'MSFT', name: 'Microsoft', aliases: ['microsoft', 'azure ai', 'copilot'] },
-  { symbol: 'GOOGL', name: 'Alphabet', aliases: ['google', 'deepmind', 'gemini', 'alphabet'] },
-  { symbol: 'META', name: 'Meta', aliases: ['meta', 'llama', 'meta ai'] },
-  { symbol: 'AAPL', name: 'Apple', aliases: ['apple', 'apple intelligence'] },
-  { symbol: 'AMZN', name: 'Amazon', aliases: ['amazon', 'aws ai', 'bedrock'] },
-  { symbol: 'TSLA', name: 'Tesla', aliases: ['tesla', 'optimus', 'fsd'] },
-  { symbol: 'AMD', name: 'AMD', aliases: ['amd', 'ryzen', 'instinct'] },
-];
 
 
 
@@ -186,7 +159,7 @@ function deriveStockScores(newsItems) {
   const POSITIVE = ['surge','rally','gain','rise','jump','soar','boom','profit','record','upgrade','outperform','beat','strong','bullish','growth','partner','launch','invest','acquire','milestone'];
   const NEGATIVE = ['drop','fall','decline','crash','loss','downgrade','underperform','miss','weak','bearish','layoff','sue','ban','risk','concern','hack','delay','fail'];
 
-  return STOCK_COMPANIES.map(stock => {
+  return AI_STOCKS.map(stock => {
     const matched = [];
     let pos = 0, neg = 0;
     for (const item of newsItems) {
