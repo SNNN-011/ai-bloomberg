@@ -1,11 +1,19 @@
 node_modules/
 dist/
+dev.log
+
+# Hermes state files (not source code)
 .hermes/PROGRESS.json
+.hermes/AUDITOR_STATE.json
+.hermes/tg_report.txt
 .hermes/LAST_CHANGE.md
 .hermes/LAST_REVIEW.md
 .hermes/LAST_REPORT.md
+.hermes/LAST_MONITOR.md
+.hermes/LAST_REVIEW_TRIM.md
 .hermes/MAINTENANCE.md
 .hermes/MONITOR.md
 .hermes/ARCHIVE_LOG.md
+.hermes/ARCHIVE_REVIEWS.md
+.hermes/GIT_STATUS.md
 .hermes/BUILD_ERRORS.md
-dev.log
