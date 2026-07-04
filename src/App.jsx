@@ -1,10 +1,11 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useTheme } from './hooks/useTheme';
 import { useNews } from './hooks/useNews';
 import { useSearch } from './hooks/useSearch';
 import { useAlerts } from './hooks/useAlerts';
 import { useTickerData } from './hooks/useTickerData';
+import { useKeyboardNav } from './hooks/useKeyboardNav';
 import { overallSentiment } from './utils/extractData';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TrendingTerminal, TrendingContent } from './components/TrendingTerminal';
@@ -23,6 +24,7 @@ import { HeroSection } from './components/HeroSection';
 import { useYouTubePlayer } from './hooks/useYouTubePlayer';
 
 // Lazy-loaded components (not needed for initial render)
+const HelpOverlay = lazy(() => import('./components/HelpOverlay').then(m => ({ default: m.HelpOverlay })));
 const NewsDetailModal = lazy(() => import('./components/NewsDetailModal').then(m => ({ default: m.NewsDetailModal })));
 const ModelComparison = lazy(() => import('./components/ModelComparison').then(m => ({ default: m.ModelComparison })));
 const FreeAPIKey = lazy(() => import('./components/FreeAPIKey').then(m => ({ default: m.FreeAPIKey })));
@@ -130,9 +132,6 @@ function App() {
     return result;
   }, [news, bookmarks, activeCategory, filters]);
 
-  const mainNews = displayedNews[0];
-  const restNews = displayedNews.slice(1);
-
   const isSpecialView = activeCategory === 'Compare' || activeCategory === 'Benchmarks' || activeCategory === 'Free API Key' || activeCategory === 'HF Models' || activeCategory === 'Agent Tracker';
 
   // Hero section: top 3 by relevance, excluded from regular grid
@@ -149,6 +148,20 @@ function App() {
 
   const showHero = heroIds.size > 0;
   const gridNews = useMemo(() => showHero ? displayedNews.filter(n => !heroIds.has(n.id)) : displayedNews, [showHero, displayedNews, heroIds]);
+
+  const mainNews = displayedNews[0];
+  const restNews = displayedNews.slice(1);
+
+  // Keyboard navigation (after gridNews/restNews computed)
+  const gridArticles = showHero ? gridNews : restNews;
+  const keyboardRefresh = useCallback(() => fetchNews(searchQuery), [fetchNews, searchQuery]);
+  const { selectedIndex, showHelp, setShowHelp } = useKeyboardNav({
+    articles: gridArticles,
+    onOpen: setSelectedNews,
+    onClose: () => setSelectedNews(null),
+    onRefresh: keyboardRefresh,
+    isModalOpen: !!selectedNews,
+  });
 
   return (
     <>
@@ -283,15 +296,16 @@ function App() {
 
             {!isSpecialView && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-2">
-                {(showHero ? gridNews : restNews).map((item) => (
-                  <NewsCard
-                    key={item.id}
-                    news={item}
-                    onOpen={setSelectedNews}
-                    isBookmarked={isBookmarked(item.id)}
-                    toggleBookmark={toggleBookmark}
-                    flash={newsFlash}
-                  />
+                {(showHero ? gridNews : restNews).map((item, idx) => (
+                  <div key={item.id} data-nav-index={idx} className={idx === selectedIndex ? 'ring-2 ring-cyan-500/60 rounded-xl' : ''}>
+                    <NewsCard
+                      news={item}
+                      onOpen={setSelectedNews}
+                      isBookmarked={isBookmarked(item.id)}
+                      toggleBookmark={toggleBookmark}
+                      flash={newsFlash}
+                    />
+                  </div>
                 ))}
               </div>
             )}
@@ -332,6 +346,13 @@ function App() {
           onClose={() => setSelectedRepo(null)}
         />
       </Suspense>
+
+      {/* Keyboard shortcuts help overlay */}
+      {showHelp && (
+        <Suspense fallback={null}>
+          <HelpOverlay onClose={() => setShowHelp(false)} />
+        </Suspense>
+      )}
 
       {/* Mobile drawers */}
       <MobileDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} side="left">
