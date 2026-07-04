@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 
-export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAlert, clearTriggered }) {
+export const AlertPanel = memo(function AlertPanel({ alerts = [], triggered = [], addAlert, removeAlert, toggleAlert, clearTriggered }) {
   const [newKeyword, setNewKeyword] = useState('');
   const [showPanel, setShowPanel] = useState(false);
 
@@ -16,6 +16,8 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
       {/* Header */}
       <button
         onClick={() => setShowPanel(!showPanel)}
+        aria-expanded={showPanel}
+        aria-label={`Alerts: ${alerts.length} active, ${triggered.length} triggered`}
         className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
       >
         <div className="flex items-center gap-2">
@@ -47,11 +49,13 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
               onChange={(e) => setNewKeyword(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
               placeholder="Alert keyword..."
+              aria-label="Alert keyword"
               className="flex-1 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-md px-3 py-1.5 text-slate-800 dark:text-slate-200 placeholder-slate-400 outline-none focus:border-cyan-500/50"
             />
             <button
               onClick={handleAdd}
               disabled={!newKeyword.trim()}
+              aria-label="Add alert keyword"
               className="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-xs font-medium rounded-md transition-colors"
             >
               + Add
@@ -63,15 +67,15 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
             <div className="mb-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-semibold text-red-500 uppercase tracking-wider">Triggered ({triggered.length})</span>
-                <button onClick={clearTriggered} className="text-[10px] text-slate-500 hover:text-red-500 transition-colors">Clear</button>
+                <button onClick={clearTriggered} aria-label="Clear all triggered alerts" className="text-[10px] text-slate-500 hover:text-red-500 transition-colors">Clear</button>
               </div>
               <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                {triggered.slice(0, 5).map((t) => (
-                  <div key={t.triggerKey || t.id || t.title} className="flex items-start gap-2 p-2 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/30 rounded-md">
+                {triggered.slice(0, 5).map((t, i) => (
+                  <div key={t.triggerKey || t.id || t.title || i} className="flex items-start gap-2 p-2 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800/30 rounded-md">
                     <span className="text-[10px] text-red-500 font-bold shrink-0">⚡</span>
                     <div className="min-w-0">
                       <p className="text-[11px] text-slate-700 dark:text-slate-300 truncate">{t.title}</p>
-                      <p className="text-[9px] text-red-400">matched: "{t.alertKeyword}"</p>
+                      <p className="text-[9px] text-red-400">matched: &quot;{t.alertKeyword}&quot;</p>
                     </div>
                   </div>
                 ))}
@@ -89,12 +93,15 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
                   <div className="flex items-center gap-2 min-w-0">
                     <button
                       onClick={() => toggleAlert(alert.id)}
+                      aria-label={`${alert.active ? 'Disable' : 'Enable'} alert: ${alert.label || alert.keyword}`}
+                      aria-pressed={alert.active}
                       className={`w-2 h-2 rounded-full shrink-0 transition-colors ${alert.active ? 'bg-emerald-400' : 'bg-slate-300 dark:bg-slate-600'}`}
                     />
                     <span className="text-xs text-slate-700 dark:text-slate-300 truncate">{alert.label || alert.keyword}</span>
                   </div>
                   <button
                     onClick={() => removeAlert(alert.id)}
+                    aria-label={`Remove alert: ${alert.label || alert.keyword}`}
                     className="text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -109,4 +116,4 @@ export function AlertPanel({ alerts, triggered, addAlert, removeAlert, toggleAle
       )}
     </div>
   );
-}
+});
