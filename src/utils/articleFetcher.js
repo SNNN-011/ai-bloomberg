@@ -1,13 +1,16 @@
 /**
- * Article fetcher — fetches full article text via r.jina.ai proxy.
+ * Article fetcher — fetches full article text via r.jina.ai proxy
+ * with CORS proxy fallback chain.
  * Extracts first 2-3 key paragraphs for summary display.
  */
+
+import { fetchViaReadableProxy } from './fetch';
 
 // Cache fetched articles in memory (per session)
 const articleCache = new Map();
 
 /**
- * Fetch full article text via r.jina.ai proxy.
+ * Fetch full article text via readable proxy (r.jina.ai + CORS fallback).
  * Returns { paragraphs: string[], error?: string }
  * @param {string} url — original article URL
  */
@@ -18,19 +21,7 @@ export async function fetchArticle(url) {
   if (articleCache.has(url)) return articleCache.get(url);
 
   try {
-    const proxyUrl = `https://r.jina.ai/${url}`;
-    const res = await fetch(proxyUrl, {
-      signal: AbortSignal.timeout(15000),
-      headers: { 'Accept': 'text/plain' },
-    });
-
-    if (!res.ok) {
-      const result = { paragraphs: [], error: `HTTP ${res.status}` };
-      articleCache.set(url, result);
-      return result;
-    }
-
-    const text = await res.text();
+    const text = await fetchViaReadableProxy(url, 15000);
     const cleaned = cleanArticleText(text);
     const paragraphs = extractKeyParagraphs(cleaned, 3);
 

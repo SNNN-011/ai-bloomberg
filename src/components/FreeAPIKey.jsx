@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { fetchWithTimeout, fetchWithRetry } from '../utils/fetch';
+import { fetchWithRetry, fetchWithCorsFallback } from '../utils/fetch';
 import { stripHtml, hashId } from '../utils/text';
 import { formatRelativeTime } from '../utils/date';
 
@@ -47,8 +47,7 @@ async function fetchFreeAPIPosts() {
   const picks = shuffled.slice(0, 2);
   const rssPromises = picks.map(async (feed) => {
     try {
-      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
-      const res = await fetchWithTimeout(proxyUrl);
+      const res = await fetchWithCorsFallback(feed.url, {}, 15000);
       const xmlText = await res.text();
       const parser = new DOMParser();
       const doc = parser.parseFromString(xmlText, 'application/xml');

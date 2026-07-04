@@ -4,8 +4,8 @@
 import { readCache, writeCache } from './cache';
 import { formatRelativeTime } from './date';
 import { stripHtml, hashId } from './text';
-import { fetchWithTimeout, fetchWithRetry } from './fetch';
-import { CATEGORY_KEYWORDS, CORS_PROXIES } from '../lib/constants';
+import { fetchWithTimeout, fetchWithRetry, fetchWithCorsFallback } from './fetch';
+import { CATEGORY_KEYWORDS } from '../lib/constants';
 
 const CACHE_KEY = 'ai-bloomberg-news-cache';
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes (was 10)
@@ -81,23 +81,9 @@ function parseGoogleNewsRss(xmlText) {
   }).filter(n => n.title && n.url);
 }
 
-async function fetchViaCorsProxy(targetUrl, timeout = 15000) {
-  let lastErr;
-  for (const makeProxyUrl of CORS_PROXIES) {
-    try {
-      const proxyUrl = makeProxyUrl(targetUrl);
-      const res = await fetchWithTimeout(proxyUrl, {}, timeout);
-      return res;
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr;
-}
-
 async function fetchGoogleNews(query) {
   const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query + ' when:5d')}&hl=en-US&gl=US&ceid=US:en`;
-  const res = await fetchViaCorsProxy(rssUrl);
+  const res = await fetchWithCorsFallback(rssUrl);
   const xmlText = await res.text();
   if (!xmlText.includes('<item')) throw new Error('Google News: invalid RSS response');
   return parseGoogleNewsRss(xmlText);
@@ -213,7 +199,7 @@ async function fetchTechRSS() {
   const picks = shuffled.slice(0, 2);
 
   const results = await Promise.allSettled(picks.map(async (feed) => {
-    const res = await fetchViaCorsProxy(feed.url, 15000);
+    const res = await fetchWithCorsFallback(feed.url, {}, 15000);
     const xmlText = await res.text();
     if (!xmlText.includes('<item') && !xmlText.includes('<entry')) return [];
     const items = parseTechRss(xmlText, feed.name);
@@ -345,7 +331,7 @@ async function fetchWeb3RSS() {
 
   const results = await Promise.allSettled(
     picked.map(async (feed) => {
-      const res = await fetchViaCorsProxy(feed.url, 15000);
+      const res = await fetchWithCorsFallback(feed.url, {}, 15000);
       const xml = await res.text();
       if (!xml.includes('<item') && !xml.includes('<entry')) return [];
       return parseWeb3Rss(xml, feed.name);

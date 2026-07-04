@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { fetchViaReadableProxy } from '../utils/fetch';
 
 /**
  * Simple markdown-to-paragraphs renderer.
@@ -195,7 +196,7 @@ function parseInline(text) {
 }
 
 /**
- * Fetch repo README content via r.jina.ai proxy.
+ * Fetch repo README content via readable proxy (r.jina.ai + CORS fallback).
  * Tries main branch first, then master.
  */
 async function fetchReadme(owner, name) {
@@ -203,13 +204,7 @@ async function fetchReadme(owner, name) {
   for (const branch of branches) {
     try {
       const rawUrl = `https://raw.githubusercontent.com/${owner}/${name}/${branch}/README.md`;
-      const jinaUrl = `https://r.jina.ai/${rawUrl}`;
-      const res = await fetch(jinaUrl, {
-        headers: { Accept: 'text/plain' },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (!res.ok) continue;
-      const text = await res.text();
+      const text = await fetchViaReadableProxy(rawUrl, 15000);
       if (text && text.trim().length > 20 && !text.includes('404: Not Found') && !text.includes('not found on this server')) {
         return text.trim();
       }
@@ -220,13 +215,7 @@ async function fetchReadme(owner, name) {
 
   // Final fallback: fetch the repo page itself
   try {
-    const jinaUrl = `https://r.jina.ai/https://github.com/${owner}/${name}`;
-    const res = await fetch(jinaUrl, {
-      headers: { Accept: 'text/plain' },
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!res.ok) return '';
-    const text = await res.text();
+    const text = await fetchViaReadableProxy(`https://github.com/${owner}/${name}`, 15000);
     // Extract a useful portion — the page includes repo description + README
     return text.slice(0, 8000).trim();
   } catch {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { fetchWithTimeout } from '../utils/fetch';
+import { fetchViaReadableProxy } from '../utils/fetch';
 
 const ARENA_PAGES = {
   Agent: 'https://arena.ai/leaderboard/agent',
@@ -64,15 +64,12 @@ function parseArenaTable(markdown) {
   return entries;
 }
 
-// Fetch a single category page and parse
+// Fetch a single category page and parse (via readable proxy with CORS fallback)
 async function fetchCategory(category) {
   const url = ARENA_PAGES[category];
   if (!url) return [];
 
-  const proxyUrl = `https://r.jina.ai/${url}`;
-  const res = await fetchWithTimeout(proxyUrl, {}, 25000);
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  const text = await res.text();
+  const text = await fetchViaReadableProxy(url, 25000);
 
   const entries = parseArenaTable(text);
   return entries.slice(0, 50);
