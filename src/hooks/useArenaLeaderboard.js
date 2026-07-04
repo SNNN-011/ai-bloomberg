@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { fetchWithTimeout } from '../utils/fetch';
 
 const ARENA_PAGES = {
@@ -71,6 +71,7 @@ async function fetchCategory(category) {
 
   const proxyUrl = `https://r.jina.ai/${url}`;
   const res = await fetchWithTimeout(proxyUrl, {}, 25000);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   const text = await res.text();
 
   const entries = parseArenaTable(text);
@@ -82,6 +83,9 @@ export function useArenaLeaderboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => () => { mountedRef.current = false; }, []);
 
   const fetchArena = useCallback(async () => {
     setLoading(true);
@@ -96,6 +100,8 @@ export function useArenaLeaderboard() {
           return { cat, entries };
         })
       );
+
+      if (!mountedRef.current) return;
 
       const parsed = {};
       let anySuccess = false;
@@ -114,12 +120,13 @@ export function useArenaLeaderboard() {
       setData(parsed);
       setLastUpdated(new Date());
     } catch (err) {
+      if (!mountedRef.current) return;
       console.error('Arena fetch failed:', err);
       setError(err.message);
       setData(getFallbackData());
       setLastUpdated(new Date());
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   }, []);
 
