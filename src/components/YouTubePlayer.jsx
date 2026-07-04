@@ -1,4 +1,6 @@
-import { memo, useState, useRef, useEffect, useCallback } from 'react';
+import { memo, useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
+
+const YouTubeSearch = lazy(() => import('./YouTubeSearch'));
 
 function formatTime(seconds) {
   if (!seconds || seconds < 0) return '0:00';
@@ -85,6 +87,7 @@ export const YouTubePlayer = memo(function YouTubePlayer({
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [searchMode, setSearchMode] = useState(false);
   const panelRef = useRef(null);
 
   // Drag handlers
@@ -112,6 +115,11 @@ export const YouTubePlayer = memo(function YouTubePlayer({
   useEffect(() => {
     setPosition({ x: 0, y: 0 });
   }, [minimized]);
+
+  const handleSearchSelect = useCallback((videoId) => {
+    setSearchMode(false);
+    loadVideo(videoId);
+  }, [loadVideo]);
 
   if (!enabled) return null;
 
@@ -155,40 +163,66 @@ export const YouTubePlayer = memo(function YouTubePlayer({
               </button>
             </div>
 
-            {/* URL input */}
-            <form onSubmit={handleSubmitUrl} className="p-3 space-y-2.5">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={inputUrl}
-                  onChange={(e) => setInputUrl(e.target.value)}
-                  placeholder="Paste YouTube URL..."
-                  className="flex-1 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 placeholder-slate-400 outline-none focus:border-cyan-500/50 transition-colors"
-                />
-                <button
-                  type="submit"
-                  disabled={!inputUrl.trim() || !apiReady}
-                  className="px-3 py-2 bg-red-500 hover:bg-red-400 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5"
-                >
-                  <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                  Play
-                </button>
+            {/* Content: search mode or URL input */}
+            {searchMode ? (
+              <div className="h-[320px]">
+                <Suspense fallback={
+                  <div className="flex items-center justify-center h-full">
+                    <div className="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+                  </div>
+                }>
+                  <YouTubeSearch onSelect={handleSearchSelect} onClose={() => setSearchMode(false)} />
+                </Suspense>
               </div>
-              {playerError && (
-                <p className="text-[11px] text-red-500 dark:text-red-400">{playerError}</p>
-              )}
-              {!apiReady && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            ) : (
+              <form onSubmit={handleSubmitUrl} className="p-3 space-y-2.5">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={inputUrl}
+                    onChange={(e) => setInputUrl(e.target.value)}
+                    placeholder="Paste YouTube URL..."
+                    className="flex-1 text-xs bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 placeholder-slate-400 outline-none focus:border-cyan-500/50 transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!inputUrl.trim() || !apiReady}
+                    className="px-3 py-2 bg-red-500 hover:bg-red-400 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    Play
+                  </button>
+                </div>
+
+                {/* Search button */}
+                <button
+                  type="button"
+                  onClick={() => setSearchMode(true)}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-700/60 rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-900/20 hover:text-cyan-600 dark:hover:text-cyan-400 hover:border-cyan-300/50 dark:hover:border-cyan-700/50 transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
-                  Loading YouTube API...
-                </p>
-              )}
-            </form>
+                  Search YouTube
+                </button>
+
+                {playerError && (
+                  <p className="text-[11px] text-red-500 dark:text-red-400">{playerError}</p>
+                )}
+                {!apiReady && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Loading YouTube API...
+                  </p>
+                )}
+              </form>
+            )}
           </div>
         </div>
       );
@@ -253,6 +287,19 @@ export const YouTubePlayer = memo(function YouTubePlayer({
           </div>
         </div>
 
+        {/* Search mode overlay */}
+        {searchMode ? (
+          <div className="h-[380px]">
+            <Suspense fallback={
+              <div className="flex items-center justify-center h-full">
+                <div className="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+              </div>
+            }>
+              <YouTubeSearch onSelect={handleSearchSelect} onClose={() => setSearchMode(false)} />
+            </Suspense>
+          </div>
+        ) : (
+        <>
         {/* Video container — iframe goes here */}
         <div className="relative w-full" style={{ aspectRatio: '16/9' }}>
           <div ref={containerRef} className="absolute inset-0" />
@@ -345,8 +392,21 @@ export const YouTubePlayer = memo(function YouTubePlayer({
             >
               Load
             </button>
+            <button
+              type="button"
+              onClick={() => setSearchMode(true)}
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-cyan-500 dark:hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+              aria-label="Search YouTube"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
           </form>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

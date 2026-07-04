@@ -8,6 +8,8 @@ const DEFI_CACHE_KEY = 'ai-bloomberg-defi';
 const DEFI_CACHE_TTL = 15 * 60 * 1000; // 15 min
 const GAS_CACHE_KEY = 'ai-bloomberg-gas';
 const GAS_CACHE_TTL = 2 * 60 * 1000; // 2 min (gas changes fast)
+const FOREX_CACHE_KEY = 'ai-bloomberg-forex';
+const FOREX_CACHE_TTL = 60 * 60 * 1000; // 1 hour (forex changes slowly)
 
 const CRYPTO_IDS = [
   { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', coincap: 'bitcoin' },
@@ -164,6 +166,21 @@ async function fetchGasPrice() {
   }
 }
 
+// ── Forex via open.er-api.com (free, no key) ───────────────────────────────
+async function fetchForex() {
+  const url = 'https://open.er-api.com/v6/latest/USD';
+  const data = await fetchWithRetry(url);
+  const idr = data?.rates?.IDR;
+  if (!idr) return null;
+  return {
+    pair: 'USD/IDR',
+    rate: idr,
+    base: 'USD',
+    target: 'IDR',
+    lastUpdate: data?.time_last_update_utc || null,
+  };
+}
+
 function deriveStockScores(newsItems) {
   if (!newsItems || newsItems.length === 0) return [];
   const POSITIVE = ['surge','rally','gain','rise','jump','soar','boom','profit','record','upgrade','outperform','beat','strong','bullish','growth','partner','launch','invest','acquire','milestone'];
@@ -190,6 +207,7 @@ export function useMarketData(newsItems = []) {
   const [stocks, setStocks] = useState([]);
   const [defiTvl, setDefiTvl] = useState(null);
   const [gasPrices, setGasPrices] = useState(null);
+  const [forex, setForex] = useState(null);
   const [status, setStatus] = useState('idle');
   const [lastFetch, setLastFetch] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -211,13 +229,16 @@ export function useMarketData(newsItems = []) {
         if (defiCached) setDefiTvl(defiCached);
         const gasCached = readCache(GAS_CACHE_KEY, GAS_CACHE_TTL);
         if (gasCached) setGasPrices(gasCached);
+        const forexCached = readCache(FOREX_CACHE_KEY, FOREX_CACHE_TTL);
+        if (forexCached) setForex(forexCached);
       }
 
-      // Fetch all three in parallel
-      const [cryptoResult, defiResult, gasResult] = await Promise.allSettled([
+      // Fetch all four in parallel
+      const [cryptoResult, defiResult, gasResult, forexResult] = await Promise.allSettled([
         fetchCrypto(),
         fetchDeFiTVL(),
         fetchGasPrice(),
+        fetchForex(),
       ]);
 
       if (!mountedRef.current) return;
@@ -246,6 +267,13 @@ export function useMarketData(newsItems = []) {
       } else {
         console.warn('[market] gas fetch failed:', gasResult.reason?.message);
       }
+
+      if (forexResult.status === 'fulfilled' && forexResult.value) {
+        setForex(forexResult.value);
+        writeCache(FOREX_CACHE_KEY, forexResult.value);
+      } else {
+        console.warn('[market] forex fetch failed:', forexResult.reason?.message);
+      }
     } catch (e) {
       console.warn('[market] refresh error:', e.message);
       if (cryptoLenRef.current === 0) setStatus('stale');
@@ -266,5 +294,5 @@ export function useMarketData(newsItems = []) {
     return () => { mountedRef.current = false; clearInterval(id); };
   }, [doRefresh]);
 
-  return { crypto, stocks, defiTvl, gasPrices, status, lastFetch, isRefreshing, refresh: () => doRefresh(true) };
+  return { crypto, stocks, defiTvl, gasPrices, forex, status, lastFetch, isRefreshing, refresh: () => doRefresh(true) };
 }

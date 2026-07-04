@@ -289,6 +289,35 @@ function GasSection({ gasPrices }) {
   );
 }
 
+// ── Forex Section ──────────────────────────────────────────────────────────
+function ForexSection({ forex }) {
+  if (!forex) {
+    return (
+      <div className="px-3 pb-3 text-[11px] text-slate-500">Loading forex data...</div>
+    );
+  }
+  const rate = forex.rate;
+  const formatted = rate >= 1000
+    ? `Rp ${rate.toLocaleString('id-ID', { maximumFractionDigits: 0 })}`
+    : `Rp ${rate.toFixed(2)}`;
+  return (
+    <div className="pb-3 px-3">
+      <div className="flex items-center justify-between bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border border-cyan-500/20 rounded-xl px-4 py-3">
+        <div>
+          <div className="text-[10px] text-slate-500 font-medium uppercase tracking-wide mb-0.5">USD / IDR</div>
+          <div className="text-base font-bold font-mono text-cyan-300">{formatted}</div>
+        </div>
+        <div className="text-right">
+          <div className="text-[10px] text-slate-500">Indonesian Rupiah</div>
+          {forex.lastUpdate && (
+            <div className="text-[9px] text-slate-600 mt-0.5">Updated: {forex.lastUpdate.split(' ').slice(0, 4).join(' ')}</div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Modern section wrapper ──────────────────────────────────────────────────
 function Section({ label, color, children, defaultOpen = true }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -324,7 +353,7 @@ function Section({ label, color, children, defaultOpen = true }) {
  * the fixed desktop sidebar and the mobile drawer.
  */
 export function LeftSidebarContent({ newsItems, alerts }) {
-  const { crypto, stocks, defiTvl, gasPrices, status, lastFetch, isRefreshing, refresh } = useMarketData(newsItems);
+  const { crypto, stocks, defiTvl, gasPrices, forex, status, lastFetch, isRefreshing, refresh } = useMarketData(newsItems);
   const { tokens: trendingTokens, protocols: trendingProtocols } = useWeb3Trending();
 
   const stats = useMemo(() => {
