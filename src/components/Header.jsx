@@ -1,6 +1,6 @@
 import { memo, useState, useEffect, useRef, useCallback } from 'react';
 
-export const Header = memo(function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle, triggeredCount = 0, onAlertToggle, ytEnabled = true, onYtToggle }) {
+export const Header = memo(function Header({ theme, toggleTheme, onMenuToggle, onTrendingToggle, triggeredCount = 0, onAlertToggle, ytEnabled = true, onYtToggle, autoRefresh = true, onToggleAutoRefresh, refreshCountdown }) {
   const [time, setTime] = useState(new Date());
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef(null);
@@ -44,6 +44,17 @@ export const Header = memo(function Header({ theme, toggleTheme, onMenuToggle, o
             <span className="text-slate-400 dark:text-slate-500">EST</span>
           </div>
           <div className="flex items-center gap-3 sm:gap-4">
+            {/* Auto-refresh countdown badge */}
+            {autoRefresh && typeof refreshCountdown === 'number' && refreshCountdown > 0 && (
+              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 tabular-nums hidden sm:inline" title="Next refresh in">
+                {Math.floor(refreshCountdown / 60)}:{String(refreshCountdown % 60).padStart(2, '0')}
+              </span>
+            )}
+            {!autoRefresh && (
+              <span className="text-[10px] text-amber-500 dark:text-amber-400 hidden sm:inline" title="Auto-refresh is off">
+                PAUSED
+              </span>
+            )}
             {/* Settings dropdown */}
             <div className="relative" ref={settingsRef}>
               <button
@@ -81,6 +92,25 @@ export const Header = memo(function Header({ theme, toggleTheme, onMenuToggle, o
                   <div className="border-t border-slate-100 dark:border-slate-800 mx-3 my-1" />
                   <div className="px-3 py-1.5 text-[10px] text-slate-400 dark:text-slate-500">
                     {ytEnabled ? 'Player is visible — click to disable' : 'Player is hidden — click to enable'}
+                  </div>
+                  <div className="border-t border-slate-100 dark:border-slate-800 mx-3 my-1" />
+                  {/* Auto-refresh Toggle */}
+                  <button
+                    onClick={() => { onToggleAutoRefresh?.(); setSettingsOpen(false); }}
+                    className="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      <span className="text-left">Auto-refresh</span>
+                    </div>
+                    <div className={`relative w-9 h-5 rounded-full transition-colors ${autoRefresh ? 'bg-cyan-500' : 'bg-slate-300 dark:bg-slate-600'}`}>
+                      <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${autoRefresh ? 'left-[18px]' : 'left-0.5'}`} />
+                    </div>
+                  </button>
+                  <div className="px-3 py-1.5 text-[10px] text-slate-400 dark:text-slate-500">
+                    {autoRefresh ? `ON — refreshes every ${Math.round((refreshCountdown || 0) / 60) || 10}min` : 'OFF — manual refresh only (press r)'}
                   </div>
                 </div>
               )}

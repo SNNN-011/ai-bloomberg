@@ -58,6 +58,18 @@ function App() {
   const [selectedNews, setSelectedNews] = useState(null);
   const [selectedRepo, setSelectedRepo] = useState(null);
 
+  // Auto-refresh toggle (persisted)
+  const [autoRefresh, setAutoRefresh] = useState(() => {
+    try { return localStorage.getItem('ai-bloomberg-auto-refresh') !== 'false'; } catch { return true; }
+  });
+  const toggleAutoRefresh = useCallback(() => {
+    setAutoRefresh(prev => {
+      const next = !prev;
+      try { localStorage.setItem('ai-bloomberg-auto-refresh', String(next)); } catch {}
+      return next;
+    });
+  }, []);
+
   // Mobile drawer state
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [trendingOpen, setTrendingOpen] = useState(false);
@@ -74,15 +86,16 @@ function App() {
     return overallSentiment(news);
   }, [news]);
 
-  // Auto-refresh — category-aware (stays in App since it depends on activeCategory)
+  // Auto-refresh — category-aware, gated by autoRefresh toggle
   useEffect(() => {
+    if (!autoRefresh) return;
     const interval = setInterval(() => {
       if (activeCategory === 'All' || activeCategory === 'Compare' || activeCategory === 'Benchmarks' || activeCategory === 'Free API Key') {
         fetchNews(searchQuery, true);
       }
     }, NEWS_REFRESH_INTERVAL);
     return () => clearInterval(interval);
-  }, [fetchNews, searchQuery, activeCategory, NEWS_REFRESH_INTERVAL]);
+  }, [fetchNews, searchQuery, activeCategory, NEWS_REFRESH_INTERVAL, autoRefresh]);
 
   // Memoize filtered + sorted news (expensive — runs filter×4 + sort)
   const displayedNews = useMemo(() => {
@@ -175,6 +188,9 @@ function App() {
         onAlertToggle={() => setSidebarOpen(true)}
         ytEnabled={ytPlayer.enabled}
         onYtToggle={ytPlayer.toggleEnabled}
+        autoRefresh={autoRefresh}
+        onToggleAutoRefresh={toggleAutoRefresh}
+        refreshCountdown={refreshCountdown}
       />
       <ErrorBoundary name="Ticker">
         <Ticker items={tickerItems} status={tickerStatus} lastUpdate={tickerLastUpdate} />
