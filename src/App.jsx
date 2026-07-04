@@ -20,6 +20,7 @@ import { NewsCard } from './components/NewsCard';
 import { EmptyState } from './components/EmptyState';
 import { MobileDrawer } from './components/MobileDrawer';
 import { HeroSection } from './components/HeroSection';
+import { useYouTubePlayer } from './hooks/useYouTubePlayer';
 
 // Lazy-loaded components (not needed for initial render)
 const NewsDetailModal = lazy(() => import('./components/NewsDetailModal').then(m => ({ default: m.NewsDetailModal })));
@@ -29,6 +30,7 @@ const HFTrendingModels = lazy(() => import('./components/HFTrendingModels').then
 const BenchmarkTracker = lazy(() => import('./components/BenchmarkTracker').then(m => ({ default: m.BenchmarkTracker })));
 const AgentTracker = lazy(() => import('./components/AgentTracker').then(m => ({ default: m.AgentTracker })));
 const RepoSummaryModal = lazy(() => import('./components/RepoSummaryModal').then(m => ({ default: m.RepoSummaryModal })));
+const YouTubePlayer = lazy(() => import('./components/YouTubePlayer').then(m => ({ default: m.YouTubePlayer })));
 
 function LazyFallback() {
   return (
@@ -61,6 +63,7 @@ function App() {
 
   const alerts = useAlerts(news);
   const { items: tickerItems, status: tickerStatus, lastUpdate: tickerLastUpdate } = useTickerData(news);
+  const ytPlayer = useYouTubePlayer();
 
   // MarketSidebar handles its own data internally
 
@@ -349,6 +352,11 @@ function App() {
     <ErrorBoundary name="Trending">
       <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} onRepoClick={setSelectedRepo} />
     </ErrorBoundary>
+
+    {/* YouTube Player — floating panel */}
+    <Suspense fallback={null}>
+      <YouTubePlayer {...ytPlayer} />
+    </Suspense>
     </>
   );
 }
