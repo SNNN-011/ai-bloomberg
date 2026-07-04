@@ -33,7 +33,7 @@ const STATUS_STYLES = {
 /**
  * TrendingContent — inner content for reuse in both fixed sidebar and mobile drawer.
  */
-export function TrendingContent({ onPoll }) {
+export function TrendingContent({ onPoll, onRepoClick }) {
   const { history, status, lastPoll, secondsToNext, refresh } = useGithubTrending();
   const listRef = useRef(null);
   const [flashIds, setFlashIds] = useState(() => new Set());
@@ -118,13 +118,18 @@ export function TrendingContent({ onPoll }) {
                 return (
                   <li
                     key={key}
-                    className={`group px-3 py-2.5 rounded-lg border transition-all duration-200 ${
+                    className={`group px-3 py-2.5 rounded-lg border transition-all duration-200 cursor-pointer ${
                       isFlash
                         ? 'border-cyan-400/40 bg-cyan-500/10 animate-flash'
                         : isNew
                           ? 'border-cyan-700/30 bg-white/[0.02] hover:border-cyan-500/40 hover:bg-white/[0.04]'
                           : 'border-white/[0.04] hover:border-white/[0.08] hover:bg-white/[0.03]'
                     }`}
+                    onClick={(e) => {
+                      // Don't intercept clicks on the repo link itself
+                      if (e.target.closest('a')) return;
+                      if (onRepoClick) onRepoClick(entry.repo);
+                    }}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
@@ -181,10 +186,10 @@ export function TrendingContent({ onPoll }) {
   );
 }
 
-export function TrendingTerminal({ onPoll }) {
+export function TrendingTerminal({ onPoll, onRepoClick }) {
   return (
     <aside style={{position:'fixed',top:0,right:0,width:340,height:'100vh',zIndex:50}} className="hidden xl:flex flex-col border-l border-white/[0.06] bg-slate-950/95 dark:bg-slate-950/90 text-[12px] leading-relaxed">
-      <TrendingContent onPoll={onPoll} />
+      <TrendingContent onPoll={onPoll} onRepoClick={onRepoClick} />
     </aside>
   );
 }

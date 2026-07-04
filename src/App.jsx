@@ -28,6 +28,7 @@ const FreeAPIKey = lazy(() => import('./components/FreeAPIKey').then(m => ({ def
 const HFTrendingModels = lazy(() => import('./components/HFTrendingModels').then(m => ({ default: m.HFTrendingModels })));
 const BenchmarkTracker = lazy(() => import('./components/BenchmarkTracker').then(m => ({ default: m.BenchmarkTracker })));
 const AgentTracker = lazy(() => import('./components/AgentTracker').then(m => ({ default: m.AgentTracker })));
+const RepoSummaryModal = lazy(() => import('./components/RepoSummaryModal').then(m => ({ default: m.RepoSummaryModal })));
 
 function LazyFallback() {
   return (
@@ -51,6 +52,7 @@ function App() {
   const { searchQuery, setSearchQuery, handleSearch } = useSearch(fetchNews);
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedNews, setSelectedNews] = useState(null);
+  const [selectedRepo, setSelectedRepo] = useState(null);
 
   // Mobile drawer state
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -319,6 +321,13 @@ function App() {
         />
       </Suspense>
 
+      <Suspense fallback={null}>
+        <RepoSummaryModal
+          repo={selectedRepo}
+          onClose={() => setSelectedRepo(null)}
+        />
+      </Suspense>
+
       {/* Mobile drawers */}
       <MobileDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} side="left">
         <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 text-[12px] leading-relaxed">
@@ -328,7 +337,7 @@ function App() {
 
       <MobileDrawer open={trendingOpen} onClose={() => setTrendingOpen(false)} side="right">
         <div className="flex flex-col h-full glass-panel bg-slate-950/90 dark:bg-slate-950/85 text-[12px] leading-relaxed">
-          <TrendingContent onPoll={() => fetchNews(searchQuery, true)} />
+          <TrendingContent onPoll={() => fetchNews(searchQuery, true)} onRepoClick={setSelectedRepo} />
         </div>
       </MobileDrawer>
     </div>
@@ -338,7 +347,7 @@ function App() {
       <LeftSidebar newsItems={news} alerts={alerts} />
     </ErrorBoundary>
     <ErrorBoundary name="Trending">
-      <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} />
+      <TrendingTerminal onPoll={() => fetchNews(searchQuery, true)} onRepoClick={setSelectedRepo} />
     </ErrorBoundary>
     </>
   );
