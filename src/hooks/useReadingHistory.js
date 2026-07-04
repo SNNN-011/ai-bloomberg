@@ -1,7 +1,33 @@
 import { useState, useCallback, useEffect } from 'react';
 
-const STORAGE_KEY = 'ai-bloomberg-reading-history';
+const STORAGE_KEY = 'ai-bloomberg-reading-history-v1';
 const MAX_ENTRIES = 500;
+
+// S4-2: Base64 encode/decode for casual obfuscation
+function encodeData(data) {
+  try {
+    return 'v1:' + btoa(JSON.stringify(data));
+  } catch {
+    return JSON.stringify(data);
+  }
+}
+
+function decodeData(raw) {
+  if (!raw) return null;
+  if (raw.startsWith('v1:')) {
+    try {
+      return JSON.parse(atob(raw.slice(3)));
+    } catch {
+      return null;
+    }
+  }
+  // Legacy plain JSON (migration support)
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Track which articles the user has opened.
@@ -10,10 +36,9 @@ const MAX_ENTRIES = 500;
 export function useReadingHistory() {
   const [readIds, setReadIds] = useState(() => {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) return new Set();
-      const parsed = JSON.parse(stored);
-      return Array.isArray(parsed) ? new Set(parsed) : new Set();
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const decoded = decodeData(raw);
+      return Array.isArray(decoded) ? new Set(decoded) : new Set();
     } catch {
       return new Set();
     }
@@ -27,7 +52,7 @@ export function useReadingHistory() {
       if (arr.length > MAX_ENTRIES) {
         arr.splice(0, arr.length - MAX_ENTRIES);
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      localStorage.setItem(STORAGE_KEY, encodeData(arr));
     } catch {}
   }, [readIds]);
 

@@ -1,13 +1,39 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const STORAGE_KEY = 'ai-bloomberg-bookmarks';
+const STORAGE_KEY = 'ai-bloomberg-bookmarks-v1';
+
+// S4-2: Base64 encode/decode for casual obfuscation
+function encodeData(data) {
+  try {
+    return 'v1:' + btoa(JSON.stringify(data));
+  } catch {
+    return JSON.stringify(data); // fallback to plain
+  }
+}
+
+function decodeData(raw) {
+  if (!raw) return null;
+  // v1 prefix = base64 encoded
+  if (raw.startsWith('v1:')) {
+    try {
+      return JSON.parse(atob(raw.slice(3)));
+    } catch {
+      return null;
+    }
+  }
+  // Legacy plain JSON (migration support)
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
 
 function readBookmarks() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const decoded = decodeData(raw);
+    return Array.isArray(decoded) ? decoded : [];
   } catch {
     return [];
   }
@@ -15,7 +41,7 @@ function readBookmarks() {
 
 function writeBookmarks(items) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    localStorage.setItem(STORAGE_KEY, encodeData(items));
   } catch {
     // ignore quota errors
   }
