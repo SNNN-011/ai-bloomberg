@@ -180,7 +180,7 @@ export function TrendingContent({ onPoll, onRepoClick }) {
 
       {/* Footer */}
       <div className="px-4 py-2.5 border-t border-white/[0.06] text-[10px] text-slate-600 flex items-center justify-between shrink-0">
-        <span>{history.length} repos tracked</span>
+        <span>{history.length} repos tracked{history.filter(h => h.repo.aiScore > 0).length > 0 && <span className="text-violet-400 ml-1">· {history.filter(h => h.repo.aiScore > 0).length} AI</span>}</span>
         <span className="text-slate-700">github.com/trending</span>
       </div>
     </>

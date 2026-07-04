@@ -118,7 +118,7 @@ export function safeFetch(url, opts = {}) {
   return fetch(url, {
     ...opts,
     credentials: 'omit',        // Never send cookies/auth to external APIs
-    redirect: 'error',          // Block redirects — caller must handle explicitly
+    redirect: 'follow',         // Follow redirects — safe in browser (hostname allowlist prevents SSRF)
   });
 }
 

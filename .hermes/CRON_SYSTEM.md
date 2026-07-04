@@ -4,11 +4,17 @@
 
 | Job | ID | Schedule | Role |
 |-----|-----|----------|------|
-| ai-bloomberg-worker | 6a9703efef7d | **every 5m** | Codes 1 task, verifies build+lint, git commits |
-| ai-bloomberg-reviewer | 996eb1a93eb5 | **every 10m** | Reviews coded tasks, pass/fail verdict |
-| ai-bloomberg-reporter | 141752833530 | every 30m | Progress report, completion notice |
-| ai-bloomberg-compress | 1aea697aff84 | every 30m | State cleanup + build verification |
-| ai-bloomberg-monitor | 0c68446d1ffb | **every 10m** | Active supervisor: fix, rollback, auto-discover |
+| ai-bloomberg-worker | b6522b96b46e | **every 5m** | Codes 1 task, verifies build+lint, git commits |
+| ai-bloomberg-reviewer | a14c2cd5e4a3 | **every 10m** | Reviews coded tasks, pass/fail verdict |
+| ai-bloomberg-auditor | 6abbf3111020 | **every 15m** | Proactive quality audit (cycles: data, components, UI, errors, perf, features) |
+| ai-bloomberg-monitor | 08c0df29ea6a | **every 10m** | Active supervisor: fix, rollback, auto-discover |
+| ai-bloomberg-reporter | 464e23bfbf71 | every 30m | Progress report, completion notice |
+| ai-bloomberg-compress | b55b57637522 | every 30m | State cleanup + build verification |
+| security-quickwins | d202c9b8cb97 | every 120m | Phase S1: rel=noopener, DOMParser, CSP headers, sourcemaps |
+| security-input-validation | 4a1cd880e407 | every 120m | Phase S2: sanitize queries, validate API responses, localStorage |
+| security-external-resources | 55675c719a40 | every 120m | Phase S3: SRI, safeFetch, CSP for external resources |
+| security-data-protection | 0de94cad9f8e | every 120m | Phase S4: quota mgmt, encrypt localStorage, cache invalidation |
+| security-advanced | 11c8b379fcf6 | every 120m | Phase S5: rate limiting, error boundaries, SECURITY.md |
 
 ## Flow
 
@@ -19,10 +25,12 @@ Worker (tiap 5m):
 Reviewer (tiap 10m):
   Read coded task → review code quality → pass/fail verdict
 
+Auditor (tiap 15m):
+  Deep quality audit — cycles through 6 areas per run
+
 Monitor (tiap 10m):
   Diagnose: build? lint? stall? fail loop?
   Fix: rollback (git revert), take over coding, take over review
-  Discover: if all done, add new improvement tasks
 
 Reporter (tiap 30m):
   Generate progress report → write LAST_REPORT.md
@@ -82,8 +90,8 @@ read_file("C:/Users/yasin/ai-bloomberg/.hermes/PROGRESS.json")
 ## How to Pause/Resume
 
 ```
-cronjob(action='pause', job_id='6a9703efef7d')   # pause worker
-cronjob(action='resume', job_id='6a9703efef7d')  # resume worker
+cronjob(action='pause', job_id='b6522b96b46e')   # pause worker
+cronjob(action='resume', job_id='b6522b96b46e')  # resume worker
 ```
 
 ## Emergency
@@ -91,3 +99,7 @@ cronjob(action='resume', job_id='6a9703efef7d')  # resume worker
 1. Build broken → Monitor auto-reverts via `git revert HEAD`
 2. All agents stuck → Pause all, fix manually, resume
 3. Token budget exhausted → Pause all jobs, resume when ready
+
+## IMPORTANT: DO NOT DELETE JOBS WITHOUT EXPLICIT USER CONFIRMATION
+User saying "udah beres" = asking why still running, NOT asking to delete.
+Always PAUSE first. Only DELETE when user explicitly says "hapus"/"remove"/"delete".
