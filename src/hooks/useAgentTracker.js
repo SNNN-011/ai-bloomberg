@@ -109,10 +109,9 @@ async function fetchAllAgents() {
 }
 
 export function useAgentTracker() {
-  const cached = loadCache();
-  const [agents, setAgents] = useState(cached?.agents ?? []);
-  const [status, setStatus] = useState(agents.length > 0 ? 'live' : 'idle');
-  const [lastFetch, setLastFetch] = useState(cached?.lastFetch ?? null);
+  const [agents, setAgents] = useState(() => loadCache()?.agents ?? []);
+  const [status, setStatus] = useState(() => loadCache()?.agents?.length > 0 ? 'live' : 'idle');
+  const [lastFetch, setLastFetch] = useState(() => loadCache()?.lastFetch ?? null);
 
   const agentsRef = useRef(agents);
   useEffect(() => { agentsRef.current = agents; }, [agents]);
