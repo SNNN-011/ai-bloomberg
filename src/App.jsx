@@ -6,6 +6,7 @@ import { useSearch } from './hooks/useSearch';
 import { useAlerts } from './hooks/useAlerts';
 import { useTickerData } from './hooks/useTickerData';
 import { useKeyboardNav } from './hooks/useKeyboardNav';
+import { useReadingHistory } from './hooks/useReadingHistory';
 import { overallSentiment } from './utils/extractData';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TrendingTerminal, TrendingContent } from './components/TrendingTerminal';
@@ -175,6 +176,13 @@ function App() {
     onRefresh: keyboardRefresh,
     isModalOpen: !!selectedNews,
   });
+
+  // Reading history — mark articles as read when opened
+  const { isRead, markRead } = useReadingHistory();
+  const openArticle = useCallback((item) => {
+    markRead(item.id);
+    setSelectedNews(item);
+  }, [markRead]);
 
   return (
     <>

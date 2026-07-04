@@ -71,10 +71,16 @@ export async function fetchWithRetry(url, opts = {}, maxRetries = DEFAULT_RETRIE
           throw new Error(`Rate limited (429) after ${maxRetries + 1} attempts`);
         }
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          // 4xx client errors (except 429) are permanent — don't retry
+          if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+            throw Object.assign(new Error(`HTTP ${res.status}`), { noRetry: true });
+          }
+          throw new Error(`HTTP ${res.status}`);
+        }
         return await res.json();
       } catch (e) {
-        if (attempt === maxRetries) throw e;
+        if (attempt === maxRetries || e.noRetry) throw e;
         const wait = Math.min(1000 * Math.pow(2, attempt), 5000);
         await new Promise((r) => setTimeout(r, wait));
       }
