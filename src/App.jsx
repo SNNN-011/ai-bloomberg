@@ -374,21 +374,23 @@ function App() {
       </main>
 
       <Suspense fallback={null}>
+        <ErrorBoundary name="News Detail">
         <NewsDetailModal
           news={selectedNews}
           onClose={() => setSelectedNews(null)}
           isBookmarked={selectedNews ? isBookmarked(selectedNews.id) : false}
           toggleBookmark={toggleBookmark}
         />
+        </ErrorBoundary>
       </Suspense>
-
       <Suspense fallback={null}>
+        <ErrorBoundary name="Repo Summary">
         <RepoSummaryModal
           repo={selectedRepo}
           onClose={() => setSelectedRepo(null)}
         />
+        </ErrorBoundary>
       </Suspense>
-
       {/* Keyboard shortcuts help overlay */}
       {showHelp && (
         <Suspense fallback={null}>
@@ -420,7 +422,9 @@ function App() {
 
     {/* YouTube Player — floating panel */}
     <Suspense fallback={null}>
+      <ErrorBoundary name="YouTube Player">
       <YouTubePlayer {...ytPlayer} />
+      </ErrorBoundary>
     </Suspense>
     </>
   );
